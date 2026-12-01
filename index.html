@@ -556,17 +556,8 @@
 
 
     // login / authorization
-
-    function authorize() {
-
-
-      if (!CLIENT_ID || CLIENT_ID === "PASTE_YOUR_ANILIST_CLIENT_ID_HERE") {
-
-        setStatus("First add your AniList Client ID near the top of index.html.");
-
-        return;
-
-      }
+    
+    {
 
 
       const authorizationUrl = new URL("https://anilist.co/api/v2/oauth/authorize");
