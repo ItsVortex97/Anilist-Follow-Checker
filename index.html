@@ -556,20 +556,19 @@
 
 
     // login / authorization
-    
-    {
 
+    function authorize() {
 
-      const authorizationUrl = new URL("https://anilist.co/api/v2/oauth/authorize");
+    const authorizationUrl = new URL(
+        "https://anilist.co/api/v2/oauth/authorize"
+    );
 
+    authorizationUrl.searchParams.set("client_id", CLIENT_ID);
+    authorizationUrl.searchParams.set("response_type", "token");
 
-      authorizationUrl.searchParams.set("client_id", CLIENT_ID);
-      authorizationUrl.searchParams.set("response_type", "token");
+    window.location.href = authorizationUrl.toString();
 
-
-      window.location.href = authorizationUrl.toString();
-
-    }
+}
 
 
 
