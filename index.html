@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>AniList Follow Checker</title>
+
+
+  <style>
+
+    /* some basic page stuff */
+
+    :root {
+      color-scheme: dark;
+      font-family: Arial, Helvetica, sans-serif;
+
+      background: #17181d;
+      color: #eeeeF2;
+    }
+
+
+    * {
+      box-sizing: border-box;
+    }
+
+
+    body {
+      margin: 0;
+      padding: 48px 18px;
+    }
+
+
+    main {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+
+
+    /* title */
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 25px;
+      font-weight: 650;
+    }
+
+
+    .description, #status, .summary, .empty {
+      color: #a7a8b3;
+      line-height: 1.5;
+    }
+
+    .description {
+      margin: 0 0 22px;
+    }
+
+
+
+    /* buttons */
+
+    button {
+      border: 0;
+      border-radius: 6px;
+      padding: 10px 15px;
+
+      background: #3b70d8;
+      color: white;
+
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #4b80e8;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+
+    #logoutButton {
+      margin-left: 8px;
+      background: #353741;
+    }
+
+    #logoutButton:hover {
+      background: #454854;
+    }
+
+
+
+    /* status message */
+
+    #status {
+      min-height: 24px;
+      margin: 15px 0 0;
+      font-size: 14px;
+    }
+
+
+
+    /* results */
+
+    #results {
+      margin-top: 30px;
+    }
+
+    #results h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+
+    .summary {
+      margin: 0 0 16px;
+      font-size: 14px;
+    }
+
+
+
+    /* list of people */
+
+    #userList {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+
+      border-top: 1px solid #343640;
+    }
+
+    #userList li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      min-height: 58px;
+      padding: 9px 2px;
+
+      border-bottom: 1px solid #343640;
+    }
+
+
+    #userList img {
+      width: 38px;
+      height: 38px;
+
+      border-radius: 50%;
+      object-fit: cover;
+
+      background: #30323b;
+    }
+
+
+    #userList a {
+      color: #eeeeF2;
+      text-decoration: none;
+    }
+
+    #userList a:hover {
+      color: #82aaff;
+    }
+
+
+    .empty {
+      margin-top: 16px;
+      font-size: 14px;
+    }
+
+
+    /* hidden things should actually stay hidden lol */
+
+    [hidden] {
+      display: none !important;
+    }
+
+  </style>
+
+</head>
+
+
+
+<body>
+
+  <main>
+
+    <h1>AniList Follow Checker</h1>
+
+    <p class="description">See which of your followers you don't follow back.</p>
+
+    <button id="authorizeButton">Authorize with AniList</button>
+    <button id="logoutButton" hidden>Log out</button>
+
+
+    <p id="status" role="status" aria-live="polite">
+      Authorize your AniList account to check your followers.
+    </p>
+
+    <section id="results" hidden>
+
+      <h2>Followers you don't follow back</h2>
+      <p class="summary" id="summary"></p>
+      <ul id="userList"></ul>
+      <p class="empty" id="emptyMessage" hidden></p>
+
+    </section>
+
+  </main>
+
+
+
+  <script>
+
+
+    const CLIENT_ID = "58663";
+    const API_URL = "https://graphql.anilist.co";
+
+
+    const PAGE_SIZE = 50;
+    const PAGE_DELAY_MS = 2200;
+
+
+    const authorizeButton = document.getElementById("authorizeButton");
+    const logoutButton = document.getElementById("logoutButton");
+
+    const statusElement = document.getElementById("status");
+    const resultsSection = document.getElementById("results");
+
+    const summaryElement = document.getElementById("summary");
+    const userListElement = document.getElementById("userList");
+
+    const emptyMessageElement = document.getElementById("emptyMessage");
+
+
+    let accessToken = null;
+
+
+
+    const VIEWER_QUERY = `
+      query {
+        Viewer {
+          id
+          name
+        }
+      }
+    `;
+
+    const FOLLOWERS_QUERY = `
+      query ($userId: Int!, $page: Int!, $perPage: Int!) {
+        Page(page: $page, perPage: $perPage) {
+          pageInfo {
+            hasNextPage
+          }
+          followers(userId: $userId) {
+            id
+            name
+            avatar {
+              large
+            }
+            isFollowing
+          }
+        }
+      }
+    `;
+
+
+
+    function setStatus(message) {
+      statusElement.textContent = message;
+    }
+
+
+    function delay(milliseconds) {
+      return new Promise(resolve => setTimeout(resolve, milliseconds));
+    }
+
+
+
+
+    function readAccessTokenFromUrl() {
+
+      const hashParams = new URLSearchParams(window.location.hash.slice(1));
+
+      const token = hashParams.get("access_token");
+
+      const authError = hashParams.get("error_description") || hashParams.get("error");
+
+
+      if (token || authError) {
+
+
+        window.history.replaceState(
+          null,
+          document.title,
+          window.location.pathname + window.location.search
+        );
+
+      }
+
+
+      if (authError) {
+        setStatus(`AniList authorization failed: ${authError}`);
+      }
+
+      return token;
+    }
+
+
+
+    // sending requests to aniList
+    // pretty much everything goes through this function
+
+    async function aniListRequest(query, variables = {}) {
+
+      const response = await fetch(API_URL, {
+
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": `Bearer ${accessToken}`
+        },
+
+        body: JSON.stringify({ query, variables })
+
+      });
+
+
+      let result;
+
+      try {
+
+        result = await response.json();
+
+      } catch {
+
+        throw new Error(`AniList returned an unexpected response (${response.status}).`);
+
+      }
+
+
+
+      if (!response.ok || result.errors?.length) {
+
+        const apiMessage = result.errors?.[0]?.message;
+
+        throw new Error(apiMessage || `AniList request failed (${response.status}).`);
+
+      }
+
+
+      if (!result.data) {
+        throw new Error("AniList did not return any data.");
+      }
+
+
+      return result.data;
+    }
+
+
+
+
+
+    async function getAllFollowers(userId) {
+
+      const allFollowers = [];
+
+      let page = 1;
+      let hasNextPage = true;
+
+
+      while (hasNextPage) {
+
+        if (page > 1) {
+          await delay(PAGE_DELAY_MS);
+        }
+
+
+        const data = await aniListRequest(FOLLOWERS_QUERY, {
+
+          userId,
+          page,
+          perPage: PAGE_SIZE
+
+        });
+
+
+        const pageData = data.Page;
+
+
+        if (!pageData) {
+          throw new Error("AniList returned an invalid followers response.");
+        }
+
+
+        // add the current page to our big list
+
+        allFollowers.push(...(pageData.followers || []));
+
+
+        hasNextPage = Boolean(pageData.pageInfo?.hasNextPage);
+
+
+        setStatus(`Checking followers... ${allFollowers.length} loaded.`);
+
+
+        // 100 pages = 5000 followers
+        // just in case we hit the pagination limit
+
+        if (page >= 100 && hasNextPage) {
+
+          throw new Error("AniList's pagination limit was reached (5,000 followers). The results may be incomplete.");
+
+        }
+
+
+        page += 1;
+
+      }
+
+
+      return allFollowers;
+    }
+
+
+
+    // putting users on the page
+
+    function renderUsers(users) {
+
+      userListElement.replaceChildren();
+
+
+      for (const user of users) {
+
+        const item = document.createElement("li");
+
+
+        // avatar
+
+        const avatar = document.createElement("img");
+
+        avatar.alt = "";
+        avatar.loading = "lazy";
+        avatar.src = user.avatar?.large || "";
+
+
+        // profile link
+
+        const link = document.createElement("a");
+
+        link.href = `https://anilist.co/user/${encodeURIComponent(user.name)}`;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+
+        link.textContent = user.name;
+
+
+        item.append(avatar, link);
+
+        userListElement.append(item);
+
+      }
+
+    }
+
+
+
+    // loading the account and checking followers
+
+    async function loadAccount() {
+
+      authorizeButton.disabled = true;
+
+      logoutButton.hidden = false;
+
+      resultsSection.hidden = true;
+
+
+      setStatus("Connecting to AniList...");
+
+
+      try {
+
+        // first, get the account we're logged into
+
+        const viewerData = await aniListRequest(VIEWER_QUERY);
+
+        const viewer = viewerData.Viewer;
+
+
+        if (!viewer) {
+          throw new Error("Could not identify the authorized AniList account.");
+        }
+
+
+        setStatus(`Signed in as ${viewer.name}. Loading followers...`);
+
+
+        // now load the followers
+
+        const followers = await getAllFollowers(viewer.id);
+
+
+        // keep only people who don't follow us back in our following list
+
+        const notFollowingBack = followers.filter(user => user.isFollowing !== true);
+
+
+        // display everything
+
+        renderUsers(notFollowingBack);
+
+
+        summaryElement.textContent = `${followers.length} followers checked · ${notFollowingBack.length} not followed back`;
+
+
+        emptyMessageElement.hidden = notFollowingBack.length !== 0;
+
+        emptyMessageElement.textContent = followers.length === 0
+          ? "Your followers list is empty."
+          : "You follow everyone who follows you.";
+
+
+        resultsSection.hidden = false;
+
+
+        setStatus(`Finished checking ${followers.length} followers.`);
+
+
+      } catch (error) {
+
+        console.error(error);
+
+        setStatus(error.message || "Something went wrong while contacting AniList.");
+
+
+      } finally {
+
+        // make sure the button is usable again
+
+        authorizeButton.disabled = false;
+
+      }
+
+    }
+
+
+
+    // login / authorization
+
+    function authorize() {
+
+
+      if (!CLIENT_ID || CLIENT_ID === "PASTE_YOUR_ANILIST_CLIENT_ID_HERE") {
+
+        setStatus("First add your AniList Client ID near the top of index.html.");
+
+        return;
+
+      }
+
+
+      const authorizationUrl = new URL("https://anilist.co/api/v2/oauth/authorize");
+
+
+      authorizationUrl.searchParams.set("client_id", CLIENT_ID);
+      authorizationUrl.searchParams.set("response_type", "token");
+
+
+      window.location.href = authorizationUrl.toString();
+
+    }
+
+
+
+    // logging out and clearing the current results
+
+    function logout() {
+
+      accessToken = null;
+
+
+      resultsSection.hidden = true;
+
+      logoutButton.hidden = true;
+      authorizeButton.hidden = false;
+
+
+      userListElement.replaceChildren();
+
+      summaryElement.textContent = "";
+
+      emptyMessageElement.hidden = true;
+
+
+      setStatus("Logged out. Authorize your AniList account to check your followers.");
+
+    }
+
+
+
+    // button events
+
+    authorizeButton.addEventListener("click", authorize);
+
+    logoutButton.addEventListener("click", logout);
+
+
+
+    // check if we already have a token in the URL
+
+    accessToken = readAccessTokenFromUrl();
+
+
+    if (accessToken) {
+
+      authorizeButton.hidden = true;
+
+      loadAccount();
+
+    }
+
+  </script>
+
+</body>
+
+</html>
