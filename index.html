@@ -11,7 +11,7 @@
 
   <style>
 
-    /* some basic page stuff */
+/* page stuff */
 
     :root {
       color-scheme: dark;
@@ -23,11 +23,11 @@
 
 
     * {
-      box-sizing: border-box;
+        box-sizing: border-box;
     }
 
 
-    body {
+body {
       margin: 0;
       padding: 48px 18px;
     }
@@ -41,7 +41,7 @@
 
 
 
-    /* title */
+/* title thingy */
 
     h1 {
       margin: 0 0 8px;
@@ -51,8 +51,8 @@
 
 
     .description, #status, .summary, .empty {
-      color: #a7a8b3;
-      line-height: 1.5;
+        color: #a7a8b3;
+        line-height: 1.5;
     }
 
     .description {
@@ -61,9 +61,9 @@
 
 
 
-    /* buttons */
+/* BUTTONS!! */
 
-    button {
+button {
       border: 0;
       border-radius: 6px;
       padding: 10px 15px;
@@ -79,7 +79,7 @@
       background: #4b80e8;
     }
 
-    button:disabled {
+button:disabled {
       opacity: .6;
       cursor: wait;
     }
@@ -96,7 +96,7 @@
 
 
 
-    /* status message */
+/* status message thing */
 
     #status {
       min-height: 24px;
@@ -106,17 +106,24 @@
 
 
 
-    /* results */
+/* results i think */
 
     #results {
       margin-top: 30px;
     }
 
-    #results h2 {
+#results h2 {
       margin: 0 0 8px;
       font-size: 18px;
       font-weight: 600;
     }
+
+
+/* spacing between the lists because why not */
+
+.resultGroup {
+    margin-top: 30px;
+}
 
 
     .summary {
@@ -126,9 +133,10 @@
 
 
 
-    /* list of people */
+/* list of people */
 
-    #userList {
+    #userList,
+    #followingList {
       margin: 0;
       padding: 0;
       list-style: none;
@@ -136,7 +144,8 @@
       border-top: 1px solid #343640;
     }
 
-    #userList li {
+#userList li,
+    #followingList li {
       display: flex;
       align-items: center;
       gap: 12px;
@@ -148,7 +157,8 @@
     }
 
 
-    #userList img {
+    #userList img,
+#followingList img {
       width: 38px;
       height: 38px;
 
@@ -159,12 +169,14 @@
     }
 
 
-    #userList a {
+    #userList a,
+    #followingList a {
       color: #eeeeF2;
       text-decoration: none;
     }
 
-    #userList a:hover {
+    #userList a:hover,
+#followingList a:hover {
       color: #82aaff;
     }
 
@@ -175,7 +187,7 @@
     }
 
 
-    /* hidden things should actually stay hidden lol */
+/* hidden stuff should STAY hidden lolll */
 
     [hidden] {
       display: none !important;
@@ -210,14 +222,210 @@
       <ul id="userList"></ul>
       <p class="empty" id="emptyMessage" hidden></p>
 
+
+      <!-- people we follow who don't follow us back (sad) -->
+
+<div class="resultGroup">
+
+    <h2>People you follow who don't follow you back :c</h2>
+
+    <p class="summary" id="followingSummary"></p>
+
+    <ul id="followingList"></ul>
+
+    <p class="empty" id="followingEmptyMessage" hidden></p>
+
+</div>
+
     </section>
 
   </main>
 
+<!-- very important button. trust me -->
 
+<div style="margin-top: 40px; text-align: center;">
+
+    <button id="sillyButton" style="background: #353741;">
+        emotional support button
+    </button>
+
+    <p id="sillyMessage" hidden style="color: #a7a8b3; font-size: 13px;">
+    </p>
+
+</div>
 
   <script>
 
+
+// emotional support because we all need it sometimes
+
+const sillyButton = document.getElementById("sillyButton");
+const sillyMessage = document.getElementById("sillyMessage");
+
+// important reminders. because sometimes we need to hear things <3
+
+const sillyMessages = [
+
+    // about yourself <3
+
+    "you are allowed to take up space. don't apologize for existing.",
+    "you don't have to be useful every second of the day.",
+    "you are worth more than what you can accomplish.",
+    "you don't need to be perfect to be appreciated.",
+    "you are not a disappointment just because you made a mistake.",
+    "you deserve kindness, including from yourself.",
+    "being different doesn't mean there's something wrong with you.",
+    "you don't have to earn the right to rest.",
+    "you are allowed to have bad days without feeling guilty about them.",
+    "your worth isn't decided by how many people like you.",
+    "you don't need to be interesting to deserve someone's attention.",
+    "you are not too much. the right people will appreciate you.",
+    "you deserve to be proud of yourself. even for the little things.",
+    "you don't need to apologize for having feelings.",
+    "being yourself is enough. really.",
+
+    // life is weird and we're all figuring it out
+
+    "you don't need to have your entire life figured out right now.",
+    "slow progress is still progress. seriously.",
+    "it's okay if today wasn't productive. you're a person, not a machine.",
+    "starting again doesn't mean you failed.",
+    "you can change your mind. you can change direction. it's okay.",
+    "one bad day doesn't erase all the good things you've done.",
+    "you don't have to do everything today.",
+    "small steps count too. even really, really small ones.",
+    "you are allowed to learn things at your own pace.",
+    "it's okay to not know what you're doing. most people are figuring it out too.",
+    "you aren't running out of time.",
+    "you don't have to follow the same path as everyone else.",
+    "not everything needs to have a purpose. sometimes things are just fun.",
+    "you are allowed to start something and not be immediately good at it.",
+    "it's never embarrassing to try something new.",
+
+    // people and relationships and stuff
+
+    "you don't have to make everyone like you.",
+    "someone else's opinion of you isn't the ultimate truth.",
+    "you deserve friendships where you don't have to constantly prove yourself.",
+    "don't make yourself smaller just to make someone else comfortable.",
+    "you are allowed to set boundaries, even with people you care about.",
+    "being ignored doesn't make you unimportant.",
+    "you don't need to chase people who consistently make you feel unwanted.",
+    "the right people won't require you to pretend to be someone else.",
+    "you can care about someone and still choose what's best for yourself.",
+    "not everyone has to understand you. that's okay.",
+    "you deserve friendships that feel safe and comfortable.",
+    "don't confuse being needed with being appreciated.",
+    "you don't owe everyone an explanation.",
+    "it's okay to outgrow people, places and situations.",
+    "you can miss someone and still know that moving on was right.",
+
+    // PLEASE TAKE CARE OF YOURSELF
+
+    "drink some water. seriously. go get some.",
+    "eat something if you haven't. you deserve to be taken care of.",
+    "take a break. the unfinished tasks will still be there later.",
+    "stretch a little. you've probably been sitting for hours.",
+    "go outside for a bit if you can. a change of scenery can help.",
+    "you don't have to answer every message immediately.",
+    "it's okay to put your phone down.",
+    "you deserve sleep. please stop negotiating with yourself about it.",
+    "relax your shoulders. yes, right now.",
+    "take a deep breath. unclench your jaw.",
+    "you can take a day off without feeling guilty.",
+    "open a window. let some fresh air in.",
+    "go wash your face. tiny reset.",
+    "remember to take your medication if you have prescribed medication.",
+    "you are allowed to make life easier for yourself.",
+
+    // for the difficult days
+
+    "you don't have to pretend you're okay all the time.",
+    "asking for help isn't a weakness.",
+    "you don't need to explain every feeling you have.",
+    "it's okay to step away from something that's overwhelming you.",
+    "you are allowed to start over as many times as you need.",
+    "things can be difficult without being hopeless.",
+    "you don't have to compare your behind-the-scenes to someone else's highlights.",
+    "you deserve the same patience you give to other people.",
+    "you can be proud of yourself for trying, even when things didn't work out.",
+    "please remember that you matter.",
+    "it's okay to cry. you don't have to bottle everything up.",
+    "you don't have to solve every problem immediately.",
+    "one thing at a time. seriously. ONE.",
+    "you are not a burden for needing support.",
+    "you don't have to be strong every single day.",
+    "rest is not giving up.",
+    "you can ask someone to sit with you while you figure things out.",
+    "you are allowed to have complicated feelings.",
+    "this moment does not define your entire life.",
+    "give yourself some credit. you've made it through a lot.",
+
+    // a little adhd-friendly section because SAME BRAIN ENERGY
+
+    "you don't have to finish everything today.",
+    "write that thing down before your brain deletes it.",
+    "it's okay to use reminders. that's literally what they're for.",
+    "doing something differently doesn't mean you're doing it wrong.",
+    "you don't need to wait for motivation to do one tiny thing.",
+    "five minutes of progress is still progress.",
+    "your brain is not a productivity machine.",
+    "forgot something? happens. you're human.",
+    "you are not lazy just because something takes you longer.",
+    "break big tasks into ridiculously small pieces. tiny pieces. microscopic even.",
+    "you don't have to clean the entire room. maybe just one little corner.",
+    "it's okay to need routines, lists, alarms and reminders.",
+    "you don't have to do things the conventional way.",
+    "your brain deserves patience too.",
+
+    // random life advice that nobody asked for
+
+    "say yes to things that make you genuinely happy.",
+    "take pictures of ordinary days. you'll appreciate them later.",
+    "don't postpone every nice thing until everything is perfect.",
+    "listen to that song again. nobody is stopping you.",
+    "it's okay to have silly little interests.",
+    "buy yourself flowers. or a snack. whatever works.",
+    "you don't need a special occasion to celebrate yourself.",
+    "keep doing things that make you feel alive.",
+    "don't let embarrassment stop you from enjoying something.",
+    "your hobbies don't need to become side hustles.",
+    "please watch that anime you've been putting off.",
+    "save the silly pictures. trust me.",
+    "it's okay to be excited about little things.",
+    "make memories, not just to-do lists.",
+
+    // FINAL REMINDERS. VERY IMPORTANT.
+
+    "you are not falling behind. life isn't a race.",
+    "you don't need permission to enjoy things.",
+    "you are allowed to be a beginner.",
+    "you don't have to turn every mistake into a life lesson.",
+    "you deserve good things without having to justify them.",
+    "be a little nicer to yourself today. please.",
+    "you've got time. take a breath.",
+    "hey. i'm glad you're here. take care of yourself <3",
+    "you deserve a life that feels like your own.",
+    "there is so much more to you than what you do for other people.",
+    "you are allowed to be happy without feeling guilty.",
+    "don't forget to celebrate the tiny victories.",
+    "you don't have to prove that you're struggling for your feelings to matter.",
+    "keep the things that make you happy close.",
+    "you matter. even on the days when you forget that."
+];
+
+sillyButton.addEventListener("click", () => {
+
+    const randomMessage = sillyMessages[
+        Math.floor(Math.random() * sillyMessages.length)
+    ];
+
+    sillyMessage.textContent = randomMessage;
+    sillyMessage.hidden = false;
+
+});
+
+// that is improtant. don't touch it.
 
     const CLIENT_ID = "58663";
     const API_URL = "https://graphql.anilist.co";
@@ -226,6 +434,9 @@
     const PAGE_SIZE = 50;
     const PAGE_DELAY_MS = 2200;
 
+
+
+// getting all the elements. yes there are a lot.
 
     const authorizeButton = document.getElementById("authorizeButton");
     const logoutButton = document.getElementById("logoutButton");
@@ -239,9 +450,19 @@
     const emptyMessageElement = document.getElementById("emptyMessage");
 
 
+    // second list stuff
+
+const followingSummaryElement = document.getElementById("followingSummary");
+    const followingListElement = document.getElementById("followingList");
+
+    const followingEmptyMessageElement = document.getElementById("followingEmptyMessage");
+
+
     let accessToken = null;
 
 
+
+// graphql things!! (don't touch unless necessary lol)
 
     const VIEWER_QUERY = `
       query {
@@ -251,6 +472,7 @@
         }
       }
     `;
+
 
     const FOLLOWERS_QUERY = `
       query ($userId: Int!, $page: Int!, $perPage: Int!) {
@@ -271,6 +493,32 @@
     `;
 
 
+    // people we follow
+
+const FOLLOWING_QUERY = `
+    query ($userId: Int!, $page: Int!, $perPage: Int!) {
+        Page(page: $page, perPage: $perPage) {
+
+            pageInfo {
+                hasNextPage
+            }
+
+            following(userId: $userId) {
+                id
+                name
+
+                avatar {
+                    large
+                }
+
+                isFollower
+            }
+
+        }
+    }
+`;
+
+
 
     function setStatus(message) {
       statusElement.textContent = message;
@@ -284,6 +532,8 @@
 
 
 
+// reading the token from the url
+
     function readAccessTokenFromUrl() {
 
       const hashParams = new URLSearchParams(window.location.hash.slice(1));
@@ -294,7 +544,6 @@
 
 
       if (token || authError) {
-
 
         window.history.replaceState(
           null,
@@ -369,26 +618,29 @@
 
 
 
-    async function getAllFollowers(userId) {
+// getting all users. page by page.
+// this is here because anilist doesn't give us everything at once smh
 
-      const allFollowers = [];
+async function getAllUsers(userId, query, listName) {
 
-      let page = 1;
-      let hasNextPage = true;
+    const allUsers = [];
+
+    let page = 1;
+    let hasNextPage = true;
 
 
-      while (hasNextPage) {
+    while (hasNextPage) {
 
         if (page > 1) {
-          await delay(PAGE_DELAY_MS);
+            await delay(PAGE_DELAY_MS);
         }
 
 
-        const data = await aniListRequest(FOLLOWERS_QUERY, {
+        const data = await aniListRequest(query, {
 
-          userId,
-          page,
-          perPage: PAGE_SIZE
+            userId,
+            page,
+            perPage: PAGE_SIZE
 
         });
 
@@ -397,46 +649,46 @@
 
 
         if (!pageData) {
-          throw new Error("AniList returned an invalid followers response.");
+            throw new Error(`AniList returned an invalid ${listName} response.`);
         }
 
 
-        // add the current page to our big list
 
-        allFollowers.push(...(pageData.followers || []));
+        allUsers.push(...(pageData[listName] || []));
 
 
         hasNextPage = Boolean(pageData.pageInfo?.hasNextPage);
 
 
-        setStatus(`Checking followers... ${allFollowers.length} loaded.`);
+        setStatus(`Checking ${listName}... ${allUsers.length} loaded.`);
 
 
-        // 100 pages = 5000 followers
-        // just in case we hit the pagination limit
+        // 100 pages = 5000 users
+        // just in case we hit the limit or something
 
         if (page >= 100 && hasNextPage) {
 
-          throw new Error("AniList's pagination limit was reached (5,000 followers). The results may be incomplete.");
+            throw new Error(`AniList's pagination limit was reached while loading ${listName}. The results may be incomplete.`);
 
         }
 
 
         page += 1;
 
-      }
-
-
-      return allFollowers;
     }
+
+
+    return allUsers;
+
+}
 
 
 
     // putting users on the page
 
-    function renderUsers(users) {
+    function renderUsers(users, targetList = userListElement) {
 
-      userListElement.replaceChildren();
+      targetList.replaceChildren();
 
 
       for (const user of users) {
@@ -444,7 +696,7 @@
         const item = document.createElement("li");
 
 
-        // avatar
+        // avatar thing
 
         const avatar = document.createElement("img");
 
@@ -453,7 +705,7 @@
         avatar.src = user.avatar?.large || "";
 
 
-        // profile link
+        // profile link owo
 
         const link = document.createElement("a");
 
@@ -466,7 +718,7 @@
 
         item.append(avatar, link);
 
-        userListElement.append(item);
+        targetList.append(item);
 
       }
 
@@ -474,7 +726,8 @@
 
 
 
-    // loading the account and checking followers
+// main function. the big one.
+// gets account info, followers, following, checks everything...
 
     async function loadAccount() {
 
@@ -492,9 +745,9 @@
 
         // first, get the account we're logged into
 
-        const viewerData = await aniListRequest(VIEWER_QUERY);
+const viewerData = await aniListRequest(VIEWER_QUERY);
 
-        const viewer = viewerData.Viewer;
+const viewer = viewerData.Viewer;
 
 
         if (!viewer) {
@@ -502,28 +755,64 @@
         }
 
 
-        setStatus(`Signed in as ${viewer.name}. Loading followers...`);
+setStatus(`Signed in as ${viewer.name}. Loading followers...`);
 
 
-        // now load the followers
+const followers = await getAllUsers(viewer.id, FOLLOWERS_QUERY, "followers");
 
-        const followers = await getAllFollowers(viewer.id);
+const following = await getAllUsers(viewer.id, FOLLOWING_QUERY, "following");
+
+      // people who don't follow us back
+
+const notFollowingBack = followers.filter(user => user.isFollowing !== true);
 
 
-        // keep only people who don't follow us back in our following list
+      // people we follow who aren't in our followers list
 
-        const notFollowingBack = followers.filter(user => user.isFollowing !== true);
+const followerIds = new Set(followers.map(user => user.id));
+
+const notFollowingYou = following.filter(user => !followerIds.has(user.id));
 
 
         // display everything
 
         renderUsers(notFollowingBack);
 
+        renderUsers(notFollowingYou, followingListElement);
+
 
         summaryElement.textContent = `${followers.length} followers checked · ${notFollowingBack.length} not followed back`;
 
+        followingSummaryElement.textContent = `${following.length} followers checked · ${notFollowingYou.length} don't follow you back`;
+
 
         emptyMessageElement.hidden = notFollowingBack.length !== 0;
+
+
+        // show a message if the list is empty to make it clear that the check is complete
+
+if (following.length === 0) {
+
+    followingEmptyMessageElement.textContent =
+        "You're not following anyone yet :(.";
+
+    followingEmptyMessageElement.hidden = false;
+
+} else if (notFollowingYou.length === 0) {
+
+    followingEmptyMessageElement.textContent =
+        `Good news! All ${following.length} people you follow, follow you back. YAY! `;
+
+    followingEmptyMessageElement.hidden = false;
+
+} else {
+
+    followingEmptyMessageElement.hidden = true;
+
+    followingEmptyMessageElement.textContent = "";
+
+}
+
 
         emptyMessageElement.textContent = followers.length === 0
           ? "Your followers list is empty."
@@ -545,7 +834,7 @@
 
       } finally {
 
-        // make sure the button is usable again
+        // make sure the button is usable again loll
 
         authorizeButton.disabled = false;
 
@@ -592,6 +881,15 @@
       emptyMessageElement.hidden = true;
 
 
+      // clear the second list too
+
+      followingListElement.replaceChildren();
+
+      followingSummaryElement.textContent = "";
+
+      followingEmptyMessageElement.hidden = true;
+
+
       setStatus("Logged out. Authorize your AniList account to check your followers.");
 
     }
@@ -618,6 +916,8 @@
       loadAccount();
 
     }
+
+// please work. please. i am begging.
 
   </script>
 
