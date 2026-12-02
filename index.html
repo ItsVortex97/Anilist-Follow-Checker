@@ -512,22 +512,11 @@ const FOLLOWING_QUERY = `
 
 
 
-function setStatus(message) {
-    if (/connecting|loading|checking/i.test(message)) {
-
-        const hamsterMessage = loadingMessages[
-            Math.floor(Math.random() * loadingMessages.length)
-        ];
-
-        statusElement.textContent = `${message} ${hamsterMessage}`;
-
-    } else {
-        statusElement.textContent = message;
+    function setStatus(message) {
+      statusElement.textContent = message;
     }
-}
 
-
-// the hamster is doing its best. please be patient.
+    // the hamster is doing its best. please be patient.
 
 const loadingMessages = [
 
@@ -548,6 +537,14 @@ const loadingMessages = [
     "almost there. probably. ask the hamster."
 
 ];
+
+function setLoadingStatus(message) {
+    const hamsterMessage = loadingMessages[
+        Math.floor(Math.random() * loadingMessages.length)
+    ];
+
+    setStatus(`${message} ${hamsterMessage}`);
+}
 
 
     function delay(milliseconds) {
@@ -651,7 +648,7 @@ async function getAllUsers(userId, query, listName) {
 
         hasNextPage = Boolean(pageData.pageInfo?.hasNextPage);
 
-        setLoadingStatus(`Checking ${listName}... ${allUsers.length} loaded.`);
+        setStatus(`Checking ${listName}... ${allUsers.length} loaded.`);
 
         // 100 pages = 5000 users
         // just in case we hit the limit or something idk lol
@@ -713,7 +710,7 @@ async function getAllUsers(userId, query, listName) {
 
       try {
 
-// first, get the account we're logged into. if we can't get it, something is wrong, yeah
+// first, get the account we're logged into
 
 const viewerData = await aniListRequest(VIEWER_QUERY);
 const viewer = viewerData.Viewer;
