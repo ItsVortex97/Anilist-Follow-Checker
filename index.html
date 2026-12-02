@@ -16,6 +16,7 @@
     :root {
       color-scheme: dark;
       font-family: Arial, Helvetica, sans-serif;
+
       background: #17181d;
       color: #eeeeF2;
     }
@@ -26,7 +27,7 @@
     }
 
 
-    body {
+body {
       margin: 0;
       padding: 48px 18px;
     }
@@ -67,8 +68,10 @@ button {
       border: 0;
       border-radius: 6px;
       padding: 10px 15px;
+
       background: #3b70d8;
       color: white;
+
       font-size: 14px;
       cursor: pointer;
     }
@@ -138,6 +141,7 @@ button:disabled {
       margin: 0;
       padding: 0;
       list-style: none;
+
       border-top: 1px solid #343640;
     }
 
@@ -147,8 +151,10 @@ button:disabled {
       display: flex;
       align-items: center;
       gap: 12px;
+
       min-height: 58px;
       padding: 9px 2px;
+
       border-bottom: 1px solid #343640;
     }
 
@@ -157,8 +163,10 @@ button:disabled {
 #followingList img {
       width: 38px;
       height: 38px;
+
       border-radius: 50%;
       object-fit: cover;
+
       background: #30323b;
     }
 
@@ -252,7 +260,6 @@ button:disabled {
 // emotional support because we all need it sometimes
 
 const sillyButton = document.getElementById("sillyButton");
-
 const sillyMessage = document.getElementById("sillyMessage");
 
 // important reminders. because sometimes we need to hear things <3
@@ -411,10 +418,11 @@ sillyButton.addEventListener("click", () => {
 
     const randomMessage = sillyMessages[
         Math.floor(Math.random() * sillyMessages.length)
-
     ];
+
     sillyMessage.textContent = randomMessage;
     sillyMessage.hidden = false;
+
 });
 
 // that is improtant. don't touch it.
@@ -442,9 +450,9 @@ sillyButton.addEventListener("click", () => {
     const emptyMessageElement = document.getElementById("emptyMessage");
 
 
-// second list stuff
+    // second list stuff
 
-    const followingSummaryElement = document.getElementById("followingSummary");
+const followingSummaryElement = document.getElementById("followingSummary");
     const followingListElement = document.getElementById("followingList");
 
     const followingEmptyMessageElement = document.getElementById("followingEmptyMessage");
@@ -485,7 +493,7 @@ sillyButton.addEventListener("click", () => {
     `;
 
 
-// people we follow
+    // people we follow
 
 const FOLLOWING_QUERY = `
     query ($userId: Int!, $page: Int!, $perPage: Int!) {
@@ -516,36 +524,6 @@ const FOLLOWING_QUERY = `
       statusElement.textContent = message;
     }
 
-    // the hamster is doing its best. please be patient.
-
-const loadingMessages = [
-
-    "please hold. the hamster powering this website is tired.",
-    "the hamster is running on one raisin and determination.",
-    "asking the hamster to find more people...",
-    "the hamster has requested a snack break.",
-    "loading... the hamster is doing its tiny best.",
-    "please do not disturb. hamster at work.",
-    "the hamster is currently buffering.",
-    "the hamster has no idea what's going on either.",
-    "someone get this hamster a tiny coffee.",
-    "the hamster is working overtime again.",
-    "we lost the hamster for a second. it's fine.",
-    "the hamster is spinning the wheel as fast as it can.",
-    "loading more people. hamster noises intensify.",
-    "the hamster would like to file a complaint.",
-    "almost there. probably. ask the hamster."
-
-];
-
-function setLoadingStatus(message) {
-    const hamsterMessage = loadingMessages[
-        Math.floor(Math.random() * loadingMessages.length)
-    ];
-
-    setStatus(`${message} ${hamsterMessage}`);
-}
-
 
     function delay(milliseconds) {
       return new Promise(resolve => setTimeout(resolve, milliseconds));
@@ -554,13 +532,16 @@ function setLoadingStatus(message) {
 
 
 
-// reading the token from the url :o
+// reading the token from the url
 
     function readAccessTokenFromUrl() {
 
       const hashParams = new URLSearchParams(window.location.hash.slice(1));
+
       const token = hashParams.get("access_token");
+
       const authError = hashParams.get("error_description") || hashParams.get("error");
+
 
       if (token || authError) {
 
@@ -569,11 +550,14 @@ function setLoadingStatus(message) {
           document.title,
           window.location.pathname + window.location.search
         );
-      }
-      if (authError) {
-        setStatus(`AniList authorization failed: ${authError}`);
 
       }
+
+
+      if (authError) {
+        setStatus(`AniList authorization failed: ${authError}`);
+      }
+
       return token;
     }
 
@@ -585,34 +569,48 @@ function setLoadingStatus(message) {
     async function aniListRequest(query, variables = {}) {
 
       const response = await fetch(API_URL, {
-        method: "POST",
-        headers: {
 
+        method: "POST",
+
+        headers: {
           "Content-Type": "application/json",
           "Accept": "application/json",
           "Authorization": `Bearer ${accessToken}`
-
         },
+
         body: JSON.stringify({ query, variables })
+
       });
 
+
       let result;
+
       try {
 
         result = await response.json();
+
       } catch {
 
         throw new Error(`AniList returned an unexpected response (${response.status}).`);
+
       }
 
+
+
       if (!response.ok || result.errors?.length) {
+
         const apiMessage = result.errors?.[0]?.message;
+
         throw new Error(apiMessage || `AniList request failed (${response.status}).`);
+
       }
+
 
       if (!result.data) {
         throw new Error("AniList did not return any data.");
       }
+
+
       return result.data;
     }
 
@@ -626,12 +624,18 @@ function setLoadingStatus(message) {
 async function getAllUsers(userId, query, listName) {
 
     const allUsers = [];
+
     let page = 1;
     let hasNextPage = true;
+
+
     while (hasNextPage) {
+
         if (page > 1) {
             await delay(PAGE_DELAY_MS);
         }
+
+
         const data = await aniListRequest(query, {
 
             userId,
@@ -639,27 +643,43 @@ async function getAllUsers(userId, query, listName) {
             perPage: PAGE_SIZE
 
         });
+
+
         const pageData = data.Page;
+
 
         if (!pageData) {
             throw new Error(`AniList returned an invalid ${listName} response.`);
         }
+
+
+
         allUsers.push(...(pageData[listName] || []));
+
 
         hasNextPage = Boolean(pageData.pageInfo?.hasNextPage);
 
-        setLoadingStatus(`Checking ${listName}... ${allUsers.length} loaded.`);
+
+        setStatus(`Checking ${listName}... ${allUsers.length} loaded.`);
+
 
         // 100 pages = 5000 users
-        // just in case we hit the limit or something idk lol
+        // just in case we hit the limit or something
 
         if (page >= 100 && hasNextPage) {
+
             throw new Error(`AniList's pagination limit was reached while loading ${listName}. The results may be incomplete.`);
 
         }
+
+
         page += 1;
+
     }
+
+
     return allUsers;
+
 }
 
 
@@ -669,15 +689,21 @@ async function getAllUsers(userId, query, listName) {
     function renderUsers(users, targetList = userListElement) {
 
       targetList.replaceChildren();
+
+
       for (const user of users) {
+
         const item = document.createElement("li");
+
 
         // avatar thing
 
         const avatar = document.createElement("img");
+
         avatar.alt = "";
         avatar.loading = "lazy";
         avatar.src = user.avatar?.large || "";
+
 
         // profile link owo
 
@@ -686,11 +712,16 @@ async function getAllUsers(userId, query, listName) {
         link.href = `https://anilist.co/user/${encodeURIComponent(user.name)}`;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
+
         link.textContent = user.name;
+
+
         item.append(avatar, link);
 
         targetList.append(item);
+
       }
+
     }
 
 
@@ -706,48 +737,63 @@ async function getAllUsers(userId, query, listName) {
 
       resultsSection.hidden = true;
 
-      setLoadingStatus("Connecting to AniList...");
+
+      setStatus("Connecting to AniList...");
+
 
       try {
 
-// first, get the account we're logged into. if we can't get it, something is wrong, yeah
+        // first, get the account we're logged into
 
 const viewerData = await aniListRequest(VIEWER_QUERY);
+
 const viewer = viewerData.Viewer;
+
 
         if (!viewer) {
           throw new Error("Could not identify the authorized AniList account.");
         }
 
-setLoadingStatus(`Signed in as ${viewer.name}. Loading followers...`);
+
+setStatus(`Signed in as ${viewer.name}. Loading followers...`);
+
 
 const followers = await getAllUsers(viewer.id, FOLLOWERS_QUERY, "followers");
 
 const following = await getAllUsers(viewer.id, FOLLOWING_QUERY, "following");
-// people who don't follow us back
+
+      // people who don't follow us back
 
 const notFollowingBack = followers.filter(user => user.isFollowing !== true);
-// people we follow who arent in our followers list
+
+
+      // people we follow who aren't in our followers list
 
 const followerIds = new Set(followers.map(user => user.id));
+
 const notFollowingYou = following.filter(user => !followerIds.has(user.id));
 
-// display everything
+
+        // display everything
 
         renderUsers(notFollowingBack);
+
         renderUsers(notFollowingYou, followingListElement);
+
 
         summaryElement.textContent = `${followers.length} followers checked · ${notFollowingBack.length} not followed back`;
 
         followingSummaryElement.textContent = `${following.length} followers checked · ${notFollowingYou.length} don't follow you back`;
 
+
         emptyMessageElement.hidden = notFollowingBack.length !== 0;
 
-// show a message if the list is empty to make it clear that the check is complete
+
+        // show a message if the list is empty to make it clear that the check is complete
 
 if (following.length === 0) {
-    followingEmptyMessageElement.textContent =
 
+    followingEmptyMessageElement.textContent =
         "You're not following anyone yet :(.";
 
     followingEmptyMessageElement.hidden = false;
@@ -755,37 +801,50 @@ if (following.length === 0) {
 } else if (notFollowingYou.length === 0) {
 
     followingEmptyMessageElement.textContent =
-
         `Good news! All ${following.length} people you follow, follow you back. YAY! `;
 
     followingEmptyMessageElement.hidden = false;
+
 } else {
+
     followingEmptyMessageElement.hidden = true;
 
     followingEmptyMessageElement.textContent = "";
-}
-        emptyMessageElement.textContent = followers.length === 0
 
+}
+
+
+        emptyMessageElement.textContent = followers.length === 0
           ? "Your followers list is empty."
           : "You follow everyone who follows you.";
 
+
         resultsSection.hidden = false;
+
+
         setStatus(`Finished checking ${followers.length} followers.`);
 
+
       } catch (error) {
+
         console.error(error);
+
         setStatus(error.message || "Something went wrong while contacting AniList.");
 
+
       } finally {
-// make sure the button is usable again loll
+
+        // make sure the button is usable again loll
 
         authorizeButton.disabled = false;
+
       }
+
     }
 
 
 
-// login / authorization
+    // login / authorization
 
     function authorize() {
 
@@ -794,69 +853,69 @@ if (following.length === 0) {
     );
 
     authorizationUrl.searchParams.set("client_id", CLIENT_ID);
-
     authorizationUrl.searchParams.set("response_type", "token");
 
     window.location.href = authorizationUrl.toString();
+
 }
 
 
 
-// logging out and clearing the current results
+    // logging out and clearing the current results
 
     function logout() {
+
       accessToken = null;
-// goodbye token. you are no longer needed.
 
 
-      localStorage.removeItem("anilist_access_token");
       resultsSection.hidden = true;
+
       logoutButton.hidden = true;
       authorizeButton.hidden = false;
+
+
       userListElement.replaceChildren();
+
       summaryElement.textContent = "";
+
       emptyMessageElement.hidden = true;
 
 
-// clear the second list too
-
+      // clear the second list too
 
       followingListElement.replaceChildren();
+
       followingSummaryElement.textContent = "";
+
       followingEmptyMessageElement.hidden = true;
+
+
       setStatus("Logged out. Authorize your AniList account to check your followers.");
+
     }
 
 
 
-// button events
+    // button events
 
     authorizeButton.addEventListener("click", authorize);
 
     logoutButton.addEventListener("click", logout);
 
-// checking if anilist just sent us back here
-
-const tokenFromUrl = readAccessTokenFromUrl();
 
 
-if (tokenFromUrl) {
-    accessToken = tokenFromUrl;
+    // check if we already have a token in the URL
 
-// SAVE THE LOGIN!! finally!!
-    localStorage.setItem("anilist_access_token", accessToken);
-
-} else {
-
-// maybe we already logged in before?
-    accessToken = localStorage.getItem("anilist_access_token");
-}
+    accessToken = readAccessTokenFromUrl();
 
 
-if (accessToken) {
-    authorizeButton.hidden = true;
-    loadAccount();
-}
+    if (accessToken) {
+
+      authorizeButton.hidden = true;
+
+      loadAccount();
+
+    }
 
 // please work. please. i am begging.
 
