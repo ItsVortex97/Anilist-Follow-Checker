@@ -26,7 +26,7 @@
     }
 
 
-body {
+    body {
       margin: 0;
       padding: 48px 18px;
     }
@@ -516,6 +516,36 @@ const FOLLOWING_QUERY = `
       statusElement.textContent = message;
     }
 
+    // the hamster is doing its best. please be patient.
+
+const loadingMessages = [
+
+    "please hold. the hamster powering this website is tired.",
+    "the hamster is running on one raisin and determination.",
+    "asking the hamster to find more people...",
+    "the hamster has requested a snack break.",
+    "loading... the hamster is doing its tiny best.",
+    "please do not disturb. hamster at work.",
+    "the hamster is currently buffering.",
+    "the hamster has no idea what's going on either.",
+    "someone get this hamster a tiny coffee.",
+    "the hamster is working overtime again.",
+    "we lost the hamster for a second. it's fine.",
+    "the hamster is spinning the wheel as fast as it can.",
+    "loading more people. hamster noises intensify.",
+    "the hamster would like to file a complaint.",
+    "almost there. probably. ask the hamster."
+
+];
+
+function setLoadingStatus(message) {
+    const hamsterMessage = loadingMessages[
+        Math.floor(Math.random() * loadingMessages.length)
+    ];
+
+    setStatus(`${message} ${hamsterMessage}`);
+}
+
 
     function delay(milliseconds) {
       return new Promise(resolve => setTimeout(resolve, milliseconds));
@@ -618,7 +648,7 @@ async function getAllUsers(userId, query, listName) {
 
         hasNextPage = Boolean(pageData.pageInfo?.hasNextPage);
 
-        setStatus(`Checking ${listName}... ${allUsers.length} loaded.`);
+        setLoadingStatus(`Checking ${listName}... ${allUsers.length} loaded.`);
 
         // 100 pages = 5000 users
         // just in case we hit the limit or something idk lol
@@ -676,18 +706,20 @@ async function getAllUsers(userId, query, listName) {
 
       resultsSection.hidden = true;
 
-      setStatus("Connecting to AniList...");
+      setLoadingStatus("Connecting to AniList...");
 
       try {
 
-// first, get the account we're logged into
+// first, get the account we're logged into. if we can't get it, something is wrong, yeah
 
 const viewerData = await aniListRequest(VIEWER_QUERY);
 const viewer = viewerData.Viewer;
+
         if (!viewer) {
           throw new Error("Could not identify the authorized AniList account.");
         }
-setStatus(`Signed in as ${viewer.name}. Loading followers...`);
+
+setLoadingStatus(`Signed in as ${viewer.name}. Loading followers...`);
 
 const followers = await getAllUsers(viewer.id, FOLLOWERS_QUERY, "followers");
 
