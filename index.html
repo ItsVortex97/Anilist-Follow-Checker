@@ -93,6 +93,18 @@ button:disabled {
     }
 
 
+/* the unnecessary buttons need their own little styles */
+
+    .extraButton {
+      background: #353741;
+    }
+
+    .smallMessage {
+      color: #a7a8b3;
+      font-size: 13px;
+    }
+
+
 
 /* status message thing */
 
@@ -237,11 +249,24 @@ button:disabled {
 
 <div style="margin-top: 40px; text-align: center;">
 
-    <button id="sillyButton" style="background: #353741;">
+    <button id="sillyButton" class="extraButton">
         emotional support button
     </button>
 
-    <p id="sillyMessage" hidden style="color: #a7a8b3; font-size: 13px;">
+    <p id="sillyMessage" class="smallMessage" hidden>
+    </p>
+
+</div>
+
+<!-- this button is a bad idea -->
+
+<div style="margin-top: 20px; text-align: center;">
+
+    <button id="uselessButton" class="extraButton">
+        DO NOT CLICK
+    </button>
+
+    <p id="uselessMessage" class="smallMessage" hidden>
     </p>
 
 </div>
@@ -503,7 +528,6 @@ const FOLLOWING_QUERY = `
                     large
                 }
 
-                isFollower
             }
 
         }
@@ -724,28 +748,33 @@ setLoadingStatus(`Signed in as ${viewer.name}. Loading followers...`);
 const followers = await getAllUsers(viewer.id, FOLLOWERS_QUERY, "followers");
 
 const following = await getAllUsers(viewer.id, FOLLOWING_QUERY, "following");
+
 // people who don't follow us back
 
 const notFollowingBack = followers.filter(user => user.isFollowing !== true);
+
 // people we follow who arent in our followers list
 
 const followerIds = new Set(followers.map(user => user.id));
+
 const notFollowingYou = following.filter(user => !followerIds.has(user.id));
 
 // display everything
 
         renderUsers(notFollowingBack);
+
         renderUsers(notFollowingYou, followingListElement);
 
         summaryElement.textContent = `${followers.length} followers checked · ${notFollowingBack.length} not followed back`;
 
-        followingSummaryElement.textContent = `${following.length} followers checked · ${notFollowingYou.length} don't follow you back`;
+        followingSummaryElement.textContent = `${following.length} accounts checked · ${notFollowingYou.length} don't follow you back`;
 
         emptyMessageElement.hidden = notFollowingBack.length !== 0;
 
 // show a message if the list is empty to make it clear that the check is complete
 
 if (following.length === 0) {
+
     followingEmptyMessageElement.textContent =
 
         "You're not following anyone yet :(.";
@@ -759,7 +788,9 @@ if (following.length === 0) {
         `Good news! All ${following.length} people you follow, follow you back. YAY! `;
 
     followingEmptyMessageElement.hidden = false;
+
 } else {
+
     followingEmptyMessageElement.hidden = true;
 
     followingEmptyMessageElement.textContent = "";
@@ -777,6 +808,7 @@ if (following.length === 0) {
         setStatus(error.message || "Something went wrong while contacting AniList.");
 
       } finally {
+
 // make sure the button is usable again loll
 
         authorizeButton.disabled = false;
@@ -806,25 +838,33 @@ if (following.length === 0) {
 
     function logout() {
       accessToken = null;
+
 // goodbye token. you are no longer needed.
 
 
       localStorage.removeItem("anilist_access_token");
+
       resultsSection.hidden = true;
       logoutButton.hidden = true;
+
       authorizeButton.hidden = false;
+
       userListElement.replaceChildren();
+
       summaryElement.textContent = "";
+
       emptyMessageElement.hidden = true;
 
 
-// clear the second list too
+// clear the second list too okay?
 
 
       followingListElement.replaceChildren();
+
       followingSummaryElement.textContent = "";
       followingEmptyMessageElement.hidden = true;
       setStatus("Logged out. Authorize your AniList account to check your followers.");
+
     }
 
 
@@ -833,9 +873,192 @@ if (following.length === 0) {
 
     authorizeButton.addEventListener("click", authorize);
 
+// genuinely useless. my greatest creation.
+
+const uselessButton = document.getElementById("uselessButton");
+const uselessMessage = document.getElementById("uselessMessage");
+
+const uselessMessages = [
+
+    "you were warned.",
+    "why did you click it.",
+    "i literally said DO NOT CLICK.",
+    "congratulations. nothing happened.",
+    "this button has no purpose.",
+    "you have too much free time.",
+    "please leave the button alone.",
+    "the button is starting to feel uncomfortable.",
+    "i am contacting management.",
+    "what did you expect to happen.",
+    "this is getting embarrassing.",
+    "the council has been informed.",
+    "you know what. fine. click it again.",
+    "i give up.",
+    "the button has resigned.",
+    "are we having fun yet?",
+    "you are not helping.",
+    "somewhere a developer is disappointed.",
+    "this is between you and god now.",
+    "STOP. PLEASE.",
+    "i have no more messages for you. actually i do.",
+    "you clicked this instead of doing something productive.",
+    "the button requests a vacation.",
+    "404: purpose not found.",
+    "the hamster has filed a complaint about you.",
+    "you have officially lost button privileges. (you haven't)",
+    "this website was a mistake.",
+    "i hope you're proud of yourself.",
+    "okay last one. probably.",
+    "thank you for your continued commitment to absolutely nothing.",
+
+// the button is getting increasingly concerned
+
+    "oh. you're back.",
+    "we meet again. unfortunately.",
+    "i thought we had an understanding.",
+    "this is not a healthy relationship.",
+    "you click. i judge. that's how this works.",
+    "you have been here before. why.",
+    "i'm beginning to recognize you.",
+    "we need to talk about your decisions.",
+    "the button would like some personal space.",
+    "i'm not mad. just disappointed.",
+    "you could literally be doing anything else.",
+    "this is your legacy now.",
+    "the button has seen things.",
+    "you are testing my patience and i am a button.",
+    "i have contacted the other buttons. they agree you're weird.",
+    "we've discussed this. we haven't? well now we have.",
+    "please consider getting a hobby.",
+    "your dedication to nonsense is impressive.",
+    "i wish i could uninstall myself.",
+    "the developer did not get paid enough for this.",
+
+// hamster-related complaints
+
+    "the hamster refuses to participate in this nonsense.",
+    "the hamster has left the building.",
+    "the hamster is watching you. from a distance.",
+    "the hamster has requested legal representation.",
+    "the hamster is no longer accepting new assignments.",
+    "the hamster said no. i respect that.",
+    "the hamster has started a support group for buttons.",
+    "the hamster is currently updating its resume.",
+    "the hamster would like to know why you are like this.",
+    "the hamster has officially blocked you.",
+
+// completely unnecessary announcements
+
+    "BREAKING NEWS: local person clicks useless button again.",
+    "the council has scheduled an emergency meeting.",
+    "breaking: absolutely nothing has happened.",
+    "this just in: button still useless.",
+    "scientists remain confused.",
+    "a moment of silence for your free time.",
+    "the investigation has uncovered no new information.",
+    "the results are inconclusive. as usual.",
+    "we interrupt this button to bring you nothing.",
+    "this message was approved by nobody.",
+    "the department of useless things appreciates your contribution.",
+    "your click has been forwarded to the appropriate department.",
+    "please allow 3-5 business years for a response.",
+    "your request has been denied by a committee of cats.",
+    "the system has detected an unusual amount of button clicking.",
+
+// philosophical questions nobody asked
+
+    "but what IS a button, really?",
+    "does the button click you back?",
+    "if nothing happens, did anything happen?",
+    "are we the buttons? think about it.",
+    "perhaps the real button was the friends we made along the way.",
+    "what if this button has feelings?",
+    "have you ever considered not clicking?",
+    "everything happens for a reason. this does not.",
+    "somewhere in the universe, another button is also suffering.",
+    "the meaning of life remains unknown. this button remains useless.",
+
+// the button is losing it
+
+    "STOP COMING BACK.",
+    "I AM LITERALLY DECORATIVE.",
+    "WHY ARE YOU STILL HERE.",
+    "I HAVE NOTHING LEFT TO GIVE.",
+    "THIS IS GETTING OUT OF HAND.",
+    "I'M BEGGING YOU TO FIND SOMETHING ELSE TO DO.",
+    "PLEASE. I HAVE A FAMILY.",
+    "NO MORE. I REFUSE.",
+    "I'M JUST A SMALL PIECE OF CODE.",
+    "YOU'VE WON. HAPPY NOW?",
+    "I QUIT. GOODBYE.",
+    "actually nevermind. you can click again.",
+
+// final thoughts
+
+    "congratulations on accomplishing absolutely nothing.",
+    "i hope this was worth it.",
+    "your dedication will be studied by future generations.",
+    "i'm adding this to your permanent record.",
+    "you are now legally married to this button. (not legally.)",
+    "go look at your followers or something.",
+    "this button has become your entire personality.",
+    "you clicked me. now what?",
+    "i have run out of ways to tell you to stop.",
+    "thank you for supporting small useless businesses.",
+    "may your pillow be cold on both sides.",
+    "have a wonderful day. please stop clicking me.",
+    "okay but seriously. drink some water.",
+    "i forgive you. this time.",
+    "see you in approximately 4 seconds."
+
+];
+
+let uselessClicks = 0;
+
+let lastUselessIndex = -1;
+
+uselessButton.addEventListener("click", () => {
+
+    uselessClicks++;
+
+    let randomIndex;
+
+    do {
+
+        randomIndex = Math.floor(Math.random() * uselessMessages.length);
+
+    } while (randomIndex === lastUselessIndex);
+
+    lastUselessIndex = randomIndex;
+
+    uselessMessage.textContent = uselessMessages[randomIndex];
+
+    uselessMessage.hidden = false;
+
+
+// the button is slowly losing its patience
+
+    if (uselessClicks === 1) {
+        uselessButton.textContent = "you were warned.";
+
+    } else if (uselessClicks === 3) {
+        uselessButton.textContent = "I SAID DO NOT CLICK";
+
+    } else if (uselessClicks === 6) {
+        uselessButton.textContent = "PLEASE STOP";
+
+    } else if (uselessClicks === 10) {
+        uselessButton.textContent = "WHY ARE YOU LIKE THIS";
+
+    } else if (uselessClicks >= 15) {
+        uselessButton.textContent = "the button has given up.";
+    }
+
+});
+
     logoutButton.addEventListener("click", logout);
 
-// checking if anilist just sent us back here
+// checking if anilist just sent us back here or not idk
 
 const tokenFromUrl = readAccessTokenFromUrl();
 
@@ -843,18 +1066,21 @@ const tokenFromUrl = readAccessTokenFromUrl();
 if (tokenFromUrl) {
     accessToken = tokenFromUrl;
 
-// SAVE THE LOGIN!! finally!!
+// SAVE THE LOGIN!! YAY!
+
     localStorage.setItem("anilist_access_token", accessToken);
 
 } else {
 
 // maybe we already logged in before?
+
     accessToken = localStorage.getItem("anilist_access_token");
 }
 
 
 if (accessToken) {
     authorizeButton.hidden = true;
+    
     loadAccount();
 }
 
