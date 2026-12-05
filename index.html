@@ -34,7 +34,7 @@
 
     main {
       width: 100%;
-      max-width: 680px;
+      max-width: 1400px;
       margin: 0 auto;
       text-align: center;
     }
@@ -47,16 +47,6 @@
       margin: 0 0 8px;
       font-size: 25px;
       font-weight: 650;
-    }
-
-
-    .description, #status, .summary, .empty {
-        color: #a7a8b3;
-        line-height: 1.5;
-    }
-
-    .description {
-      margin: 0 0 22px;
     }
 
 
@@ -116,80 +106,123 @@ button:disabled {
 
 
 
-/* results i think */
+/* RESULTS!! */
 
     #results {
       margin-top: 30px;
     }
 
-#results h2 {
+    .resultsGrid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      align-items: start;
+      text-align: center;
+    }
+
+    .listColumn {
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid #343640;
+      border-radius: 8px;
+    }
+
+    .listColumn h2 {
       margin: 0 0 8px;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 600;
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .listScroll {
+      max-height: 420px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      border-top: 1px solid #343640;
     }
 
 
-/* spacing between the lists because why not */
+/* all four lists because i refuse to write this four times */
 
-.resultGroup {
-    margin-top: 30px;
-}
-
-
-    .summary {
-      margin: 0 0 16px;
-      font-size: 14px;
-    }
-
-
-
-/* list of people */
-
+    #allFollowersList,
+    #allFollowingList,
     #userList,
     #followingList {
       margin: 0;
       padding: 0;
       list-style: none;
-      border-top: 1px solid #343640;
     }
 
+    #allFollowersList li,
+    #allFollowingList li,
     #userList li,
     #followingList li {
-      justify-content: center;
       display: flex;
       align-items: center;
-      gap: 12px;
-      min-height: 58px;
-      padding: 9px 2px;
+      justify-content: center;
+      gap: 10px;
+      min-height: 54px;
+      padding: 8px 2px;
       border-bottom: 1px solid #343640;
     }
 
 
+    #allFollowersList img,
+    #allFollowingList img,
     #userList img,
-#followingList img {
-      width: 38px;
-      height: 38px;
+    #followingList img {
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       object-fit: cover;
       background: #30323b;
+      flex-shrink: 0;
     }
 
 
+    #allFollowersList a,
+    #allFollowingList a,
     #userList a,
     #followingList a {
       color: #eeeeF2;
       text-decoration: none;
+      overflow-wrap: anywhere;
     }
 
+    #allFollowersList a:hover,
+    #allFollowingList a:hover,
     #userList a:hover,
-#followingList a:hover {
+    #followingList a:hover {
       color: #82aaff;
     }
 
 
+    .summary {
+      margin: 0 0 12px;
+      font-size: 13px;
+    }
+
     .empty {
       margin-top: 16px;
-      font-size: 14px;
+      font-size: 13px;
+    }
+
+
+/* smaller screens because not everyone has a huge monitor like me hehh */
+
+    @media (max-width: 1050px) {
+      .resultsGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .resultsGrid {
+        grid-template-columns: 1fr;
+      }
     }
 
 
@@ -221,27 +254,78 @@ button:disabled {
 
     <section id="results" hidden>
 
-      <h2>Followers you don't follow back</h2>
-      <p class="summary" id="summary"></p>
-      <ul id="userList"></ul>
-      <p class="empty" id="emptyMessage" hidden></p>
+    <div class="resultsGrid">
+
+<!-- everyone who follows us :o -->
+
+        <div class="listColumn">
+
+            <h2>Followers</h2>
+
+            <p class="summary" id="allFollowersSummary"></p>
+
+            <div class="listScroll">
+                <ul id="allFollowersList"></ul>
+            </div>
+
+            <p class="empty" id="allFollowersEmptyMessage" hidden></p>
+
+        </div>
 
 
-      <!-- people we follow who don't follow us back (sad) -->
+<!-- everyone we follow :D -->
 
-<div class="resultGroup">
+        <div class="listColumn">
 
-    <h2>People you follow who don't follow you back :c</h2>
+            <h2>Following</h2>
 
-    <p class="summary" id="followingSummary"></p>
+            <p class="summary" id="allFollowingSummary"></p>
 
-    <ul id="followingList"></ul>
+            <div class="listScroll">
+                <ul id="allFollowingList"></ul>
+            </div>
 
-    <p class="empty" id="followingEmptyMessage" hidden></p>
+            <p class="empty" id="allFollowingEmptyMessage" hidden></p>
 
-</div>
+        </div>
 
-    </section>
+
+<!-- people who follow us but we don't follow back (awkward) -->
+
+        <div class="listColumn">
+
+            <h2>Followers you don't follow back</h2>
+
+            <p class="summary" id="summary"></p>
+
+            <div class="listScroll">
+                <ul id="userList"></ul>
+            </div>
+
+            <p class="empty" id="emptyMessage" hidden></p>
+
+        </div>
+
+
+<!-- people we follow who don't follow us back :c -->
+
+        <div class="listColumn">
+
+            <h2>People you follow who don't follow you back</h2>
+
+            <p class="summary" id="followingSummary"></p>
+
+            <div class="listScroll">
+                <ul id="followingList"></ul>
+            </div>
+
+            <p class="empty" id="followingEmptyMessage" hidden></p>
+
+        </div>
+
+    </div>
+
+</section>
 
   </main>
 
@@ -465,6 +549,14 @@ sillyButton.addEventListener("click", () => {
     const userListElement = document.getElementById("userList");
 
     const emptyMessageElement = document.getElementById("emptyMessage");
+
+    const allFollowersSummaryElement = document.getElementById("allFollowersSummary");
+    const allFollowersListElement = document.getElementById("allFollowersList");
+    const allFollowersEmptyMessageElement = document.getElementById("allFollowersEmptyMessage");
+
+    const allFollowingSummaryElement = document.getElementById("allFollowingSummary");
+    const allFollowingListElement = document.getElementById("allFollowingList");
+    const allFollowingEmptyMessageElement = document.getElementById("allFollowingEmptyMessage");
 
 
 // second list stuff
@@ -759,49 +851,68 @@ const followerIds = new Set(followers.map(user => user.id));
 
 const notFollowingYou = following.filter(user => !followerIds.has(user.id));
 
-// display everything
+// display EVERYTHING. yes all four lists.
 
-        renderUsers(notFollowingBack);
+renderUsers(followers, allFollowersListElement);
+renderUsers(following, allFollowingListElement);
+renderUsers(notFollowingBack);
+renderUsers(notFollowingYou, followingListElement);
 
-        renderUsers(notFollowingYou, followingListElement);
 
-        summaryElement.textContent = `${followers.length} followers checked · ${notFollowingBack.length} not followed back`;
+// counts
 
-        followingSummaryElement.textContent = `${following.length} accounts checked · ${notFollowingYou.length} don't follow you back`;
+allFollowersSummaryElement.textContent = `${followers.length} followers`;
+allFollowingSummaryElement.textContent = `${following.length} accounts`;
 
-        emptyMessageElement.hidden = notFollowingBack.length !== 0;
+summaryElement.textContent = `${notFollowingBack.length} people`;
+followingSummaryElement.textContent = `${notFollowingYou.length} people`;
 
-// show a message if the list is empty to make it clear that the check is complete
+
+// empty messages for the normal lists
+
+allFollowersEmptyMessageElement.hidden = followers.length !== 0;
+allFollowersEmptyMessageElement.textContent = "Nobody follows you yet. very quiet in here.";
+
+allFollowingEmptyMessageElement.hidden = following.length !== 0;
+allFollowingEmptyMessageElement.textContent = "You're not following anyone yet. :(";
+
+
+// empty message for followers you don't follow back
+
+emptyMessageElement.hidden = notFollowingBack.length !== 0;
+
+emptyMessageElement.textContent = followers.length === 0
+    ? "No one to check here. You have no followers."
+    : "You follow everyone who follows you.";
+
+
+// empty message for people you follow who don't follow you back
 
 if (following.length === 0) {
 
     followingEmptyMessageElement.textContent =
-
-        "You're not following anyone yet :(.";
+    "No one to check here. You're not following anyone.";
 
     followingEmptyMessageElement.hidden = false;
 
 } else if (notFollowingYou.length === 0) {
 
     followingEmptyMessageElement.textContent =
-
-        `Good news! All ${following.length} people you follow, follow you back. YAY! `;
+        `Good news! All ${following.length} people you follow, follow you back. YAY!`;
 
     followingEmptyMessageElement.hidden = false;
 
 } else {
 
     followingEmptyMessageElement.hidden = true;
-
     followingEmptyMessageElement.textContent = "";
+
 }
-        emptyMessageElement.textContent = followers.length === 0
 
-          ? "Your followers list is empty."
-          : "You follow everyone who follows you.";
 
-        resultsSection.hidden = false;
-        setStatus(`Finished checking ${followers.length} followers.`);
+      resultsSection.hidden = false;
+
+      setStatus(`Finished checking ${followers.length} followers and ${following.length} following.`);
 
       } catch (error) {
         console.error(error);
@@ -854,6 +965,17 @@ if (following.length === 0) {
       summaryElement.textContent = "";
 
       emptyMessageElement.hidden = true;
+
+// clearing the other two lists as well
+
+      allFollowersListElement.replaceChildren();
+      allFollowingListElement.replaceChildren();
+
+      allFollowersSummaryElement.textContent = "";
+      allFollowingSummaryElement.textContent = "";
+
+      allFollowersEmptyMessageElement.hidden = true;
+      allFollowingEmptyMessageElement.hidden = true;
 
 
 // clear the second list too okay?
