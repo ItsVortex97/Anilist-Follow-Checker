@@ -244,6 +244,123 @@ button:disabled {
       }
     }
 
+.themeSwitch {
+    margin: 15px 0 20px;
+    color: #a7a8b3;
+    font-size: 13px;
+}
+
+.themeSwitch label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    cursor: pointer;
+}
+
+.themeSwitch input {
+    appearance: none;
+    width: 36px;
+    height: 19px;
+    margin: 0;
+    background: #353741;
+    border-radius: 20px;
+    position: relative;
+    cursor: pointer;
+    transition: background .2s;
+}
+
+.themeSwitch input::before {
+    content: "";
+    position: absolute;
+    width: 13px;
+    height: 13px;
+    left: 3px;
+    top: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: transform .2s;
+}
+
+.themeSwitch input:checked {
+    background: #3b70d8;
+}
+
+.themeSwitch input:checked::before {
+    transform: translateX(17px);
+}
+
+
+/* OH NO. LIGHT MODE. I HATE IT. */
+
+html.light-mode {
+    color-scheme: light;
+    background: #f5f5f7;
+    color: #252630;
+}
+
+html.light-mode #status,
+
+html.light-mode .summary,
+
+html.light-mode .empty,
+
+html.light-mode .smallMessage,
+
+html.light-mode .themeSwitch {
+    color: #666875;
+}
+
+html.light-mode .listColumn {
+    border-color: #d7d8df;
+}
+
+html.light-mode .listScroll {
+    border-top-color: #d7d8df;
+}
+
+html.light-mode .listScroll li {
+    border-bottom-color: #d7d8df;
+}
+
+html.light-mode .listScroll img {
+    background: #e5e6eb;
+}
+
+html.light-mode #logoutButton,
+
+html.light-mode .extraButton {
+    background: #e1e2e8;
+    color: #252630;
+}
+
+html.light-mode #logoutButton:hover,
+
+html.light-mode .extraButton:hover {
+    background: #d2d4dc;
+}
+
+/* usernames need to stop being white in light mode lol */
+
+html.light-mode #allFollowersList a,
+
+html.light-mode #allFollowingList a,
+
+html.light-mode #userList a,
+
+html.light-mode #followingList a {
+    color: #252630;
+}
+
+html.light-mode #allFollowersList a:hover,
+
+html.light-mode #allFollowingList a:hover,
+
+html.light-mode #userList a:hover,
+
+html.light-mode #followingList a:hover {
+    color: #3b70d8;
+}
 
 /* hidden stuff should STAY hidden lolll */
 
@@ -262,6 +379,17 @@ button:disabled {
   <main>
 
     <h1>AniList Follow Checker</h1>
+
+    <!-- MrAnimeVeteran mode... (light mode) -->
+
+<div class="themeSwitch">
+
+    <label for="MrAnimeVeteranMode">
+        <input type="checkbox" id="MrAnimeVeteranMode">
+        MrAnimeVeteran mode
+    </label>
+
+</div>
 
     <button id="authorizeButton">Authorize with AniList</button>
     <button id="logoutButton" hidden>Log out</button>
@@ -361,7 +489,7 @@ button:disabled {
 
 </div>
 
-<!-- this button is a bad idea -->
+<!-- this button is useless -->
 
 <div style="margin-top: 20px; text-align: center;">
 
@@ -565,6 +693,35 @@ sillyButton.addEventListener("click", () => {
 // getting all the elements. yes there are a lot.
 
     const authorizeButton = document.getElementById("authorizeButton");
+
+// oh no. MrAnimeVeteran mode (light mode) is here. i hate it. but some people like it.
+
+const MrAnimeVeteranMode = document.getElementById("MrAnimeVeteranMode");
+
+// checking if the friend (or someone else who loves light mode) has invaded before
+
+const savedTheme = localStorage.getItem("anilist_theme");
+
+if (savedTheme === "light") {
+    document.documentElement.classList.add("light-mode");
+    MrAnimeVeteranMode.checked = true;
+}
+
+
+// switching themes and remembering the choice ;D
+
+MrAnimeVeteranMode.addEventListener("change", () => {
+
+    const lightModeEnabled = MrAnimeVeteranMode.checked;
+
+    document.documentElement.classList.toggle("light-mode", lightModeEnabled);
+
+    localStorage.setItem(
+        "anilist_theme",
+        lightModeEnabled ? "light" : "dark"
+    );
+
+});
     const logoutButton = document.getElementById("logoutButton");
 
     const statusElement = document.getElementById("status");
@@ -1227,7 +1384,7 @@ if (tokenFromUrl) {
 
 if (accessToken) {
     authorizeButton.hidden = true;
-    
+
     loadAccount();
 }
 
