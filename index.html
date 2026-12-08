@@ -7,6 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title>AniList Follow Checker</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔎</text></svg>">
 
 
   <style>
@@ -437,11 +438,11 @@ html.light-mode #followingList a:hover {
         </div>
 
 
-<!-- people who follow us but we don't follow back -->
+<!-- people who follow us but we don't follow back (awkward) -->
 
         <div class="listColumn">
 
-            <h2>Followers you don't follow back (awkward)</h2>
+            <h2>Followers you don't follow back</h2>
 
             <p class="summary" id="summary"></p>
 
@@ -458,7 +459,7 @@ html.light-mode #followingList a:hover {
 
         <div class="listColumn">
 
-            <h2>People you follow who don't follow you back :C</h2>
+            <h2>People you follow who don't follow you back</h2>
 
             <p class="summary" id="followingSummary"></p>
 
@@ -722,7 +723,6 @@ MrAnimeVeteranMode.addEventListener("change", () => {
     );
 
 });
-
     const logoutButton = document.getElementById("logoutButton");
 
     const statusElement = document.getElementById("status");
@@ -766,8 +766,6 @@ MrAnimeVeteranMode.addEventListener("change", () => {
     `;
 
 
-// graphql things!! (don't touch unless necessary lol)
-
     const FOLLOWERS_QUERY = `
       query ($userId: Int!, $page: Int!, $perPage: Int!) {
         Page(page: $page, perPage: $perPage) {
@@ -810,6 +808,43 @@ const FOLLOWING_QUERY = `
         }
     }
 `;
+
+
+
+    function setStatus(message) {
+      statusElement.textContent = message;
+    }
+
+    // the hamster is doing its best. please be patient.
+
+const loadingMessages = [
+
+    "please hold. the hamster powering this website is tired.",
+    "the hamster is running on one raisin and determination.",
+    "asking the hamster to find more people...",
+    "the hamster has requested a snack break.",
+    "loading... the hamster is doing its tiny best.",
+    "please do not disturb. hamster at work.",
+    "the hamster is currently buffering.",
+    "the hamster has no idea what's going on either.",
+    "someone get this hamster a tiny coffee.",
+    "the hamster is working overtime again.",
+    "we lost the hamster for a second. it's fine.",
+    "the hamster is spinning the wheel as fast as it can.",
+    "loading more people. hamster noises intensify.",
+    "the hamster would like to file a complaint.",
+    "almost there. probably. ask the hamster."
+
+];
+
+function setLoadingStatus(message) {
+    const hamsterMessage = loadingMessages[
+        Math.floor(Math.random() * loadingMessages.length)
+    ];
+
+    setStatus(`${message} ${hamsterMessage}`);
+}
+
 
     function delay(milliseconds) {
       return new Promise(resolve => setTimeout(resolve, milliseconds));
@@ -927,12 +962,12 @@ async function getAllUsers(userId, query, listName) {
 }
 
 
+
     // putting users on the page
 
     function renderUsers(users, targetList = userListElement) {
 
-      const fragment = document.createDocumentFragment();
-
+      targetList.replaceChildren();
       for (const user of users) {
         const item = document.createElement("li");
 
@@ -953,10 +988,8 @@ async function getAllUsers(userId, query, listName) {
         link.textContent = user.name;
         item.append(avatar, link);
 
-        fragment.append(item);
+        targetList.append(item);
       }
-
-      targetList.replaceChildren(fragment);
     }
 
 
