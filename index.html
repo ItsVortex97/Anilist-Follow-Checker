@@ -7,7 +7,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title>AniList Follow Checker</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔎</text></svg>">
 
 
   <style>
@@ -95,7 +94,7 @@ button:disabled {
       font-size: 13px;
     }
 
-/* creator credits because apparently im responsible for this D: */
+/* creator credits because apparently i'm responsible for this */
 
 .siteFooter {
     margin-top: 45px;
@@ -379,7 +378,7 @@ html.light-mode #followingList a:hover {
 
   <main>
 
-    <h1>AniList Follow Checker</h1>
+    <h1>🔎 AniList Follow Checker</h1>
 
     <!-- MrAnimeVeteran mode... (light mode) -->
 
@@ -438,11 +437,11 @@ html.light-mode #followingList a:hover {
         </div>
 
 
-<!-- people who follow us but we don't follow back -->
+<!-- people who follow us but we don't follow back (awkward) -->
 
         <div class="listColumn">
 
-            <h2>Followers you don't follow back (awkward)</h2>
+            <h2>Followers you don't follow back</h2>
 
             <p class="summary" id="summary"></p>
 
@@ -459,7 +458,7 @@ html.light-mode #followingList a:hover {
 
         <div class="listColumn">
 
-            <h2>People you follow who don't follow you back :c</h2>
+            <h2>People you follow who don't follow you back</h2>
 
             <p class="summary" id="followingSummary"></p>
 
@@ -767,27 +766,33 @@ MrAnimeVeteranMode.addEventListener("change", () => {
     `;
 
 
-// getting followers AND following at the same time because waiting twice is stupid
+// graphql things!! (don't touch unless necessary lol)
 
-const FOLLOW_RELATIONSHIPS_QUERY = `
-    query ($userId: Int!, $page: Int!, $perPage: Int!) {
-
-        followersPage: Page(page: $page, perPage: $perPage) {
-            pageInfo {
-                hasNextPage
+    const FOLLOWERS_QUERY = `
+      query ($userId: Int!, $page: Int!, $perPage: Int!) {
+        Page(page: $page, perPage: $perPage) {
+          pageInfo {
+            hasNextPage
+          }
+          followers(userId: $userId) {
+            id
+            name
+            avatar {
+              large
             }
-
-            followers(userId: $userId) {
-                id
-                name
-                avatar {
-                    large
-                }
-                isFollowing
-            }
+            isFollowing
+          }
         }
+      }
+    `;
 
-        followingPage: Page(page: $page, perPage: $perPage) {
+
+// people we follow
+
+const FOLLOWING_QUERY = `
+    query ($userId: Int!, $page: Int!, $perPage: Int!) {
+        Page(page: $page, perPage: $perPage) {
+
             pageInfo {
                 hasNextPage
             }
@@ -795,13 +800,59 @@ const FOLLOW_RELATIONSHIPS_QUERY = `
             following(userId: $userId) {
                 id
                 name
+
                 avatar {
                     large
                 }
+
             }
+
         }
     }
 `;
+
+
+
+    function setStatus(message) {
+      statusElement.textContent = message;
+    }
+
+    // the hamster is doing its best. please be patient.
+
+const loadingMessages = [
+
+    "please hold. the hamster powering this website is tired.",
+    "the hamster is running on one raisin and determination.",
+    "asking the hamster to find more people...",
+    "the hamster has requested a snack break.",
+    "loading... the hamster is doing its tiny best.",
+    "please do not disturb. hamster at work.",
+    "the hamster is currently buffering.",
+    "the hamster has no idea what's going on either.",
+    "someone get this hamster a tiny coffee.",
+    "the hamster is working overtime again.",
+    "we lost the hamster for a second. it's fine.",
+    "the hamster is spinning the wheel as fast as it can.",
+    "loading more people. hamster noises intensify.",
+    "the hamster would like to file a complaint.",
+    "almost there. probably. ask the hamster."
+
+];
+
+function setLoadingStatus(message) {
+    const hamsterMessage = loadingMessages[
+        Math.floor(Math.random() * loadingMessages.length)
+    ];
+
+    setStatus(`${message} ${hamsterMessage}`);
+}
+
+
+    function delay(milliseconds) {
+      return new Promise(resolve => setTimeout(resolve, milliseconds));
+    }
+
+
 
 
 // reading the token from the url :o
@@ -870,61 +921,47 @@ const FOLLOW_RELATIONSHIPS_QUERY = `
 
 
 
-// getting both lists page by page
+// getting all users. page by page.
 // this is here because anilist doesn't give us everything at once smh
 
-async function getAllRelationships(userId) {
+async function getAllUsers(userId, query, listName) {
 
-    const allFollowers = [];
-    const allFollowing = [];
-
+    const allUsers = [];
     let page = 1;
-    let hasMoreFollowers = true;
-    let hasMoreFollowing = true;
-
-    while (hasMoreFollowers || hasMoreFollowing) {
-
+    let hasNextPage = true;
+    while (hasNextPage) {
         if (page > 1) {
             await delay(PAGE_DELAY_MS);
         }
+        const data = await aniListRequest(query, {
 
-        const data = await aniListRequest(FOLLOW_RELATIONSHIPS_QUERY, {
             userId,
             page,
             perPage: PAGE_SIZE
+
         });
+        const pageData = data.Page;
 
-        const followersPage = data.followersPage;
-        const followingPage = data.followingPage;
-
-        if (!followersPage || !followingPage) {
-            throw new Error("AniList returned an invalid followers/following response.");
+        if (!pageData) {
+            throw new Error(`AniList returned an invalid ${listName} response.`);
         }
+        allUsers.push(...(pageData[listName] || []));
 
-        allFollowers.push(...(followersPage.followers || []));
-        allFollowing.push(...(followingPage.following || []));
+        hasNextPage = Boolean(pageData.pageInfo?.hasNextPage);
 
-        hasMoreFollowers = Boolean(followersPage.pageInfo?.hasNextPage);
-        hasMoreFollowing = Boolean(followingPage.pageInfo?.hasNextPage);
-
-        setStatus(`Checking followers and following... ${allFollowers.length} followers and ${allFollowing.length} following loaded.`);
+        setStatus(`Checking ${listName}... ${allUsers.length} loaded.`);
 
         // 100 pages = 5000 users
         // just in case we hit the limit or something idk lol
 
-        if (page >= 100 && (hasMoreFollowers || hasMoreFollowing)) {
-            throw new Error("AniList's pagination limit was reached while loading followers/following. The results may be incomplete.");
-        }
+        if (page >= 100 && hasNextPage) {
+            throw new Error(`AniList's pagination limit was reached while loading ${listName}. The results may be incomplete.`);
 
+        }
         page += 1;
     }
-
-    return {
-        followers: allFollowers,
-        following: allFollowing
-    };
+    return allUsers;
 }
-
 
 
     // putting users on the page
@@ -987,7 +1024,9 @@ const viewer = viewerData.Viewer;
 
 setLoadingStatus(`Signed in as ${viewer.name}. Loading followers...`);
 
-const { followers, following } = await getAllRelationships(viewer.id);
+const followers = await getAllUsers(viewer.id, FOLLOWERS_QUERY, "followers");
+
+const following = await getAllUsers(viewer.id, FOLLOWING_QUERY, "following");
 
 // people who don't follow us back
 
@@ -1068,7 +1107,7 @@ if (following.length === 0) {
 
       } finally {
 
-// make sure the authorization button is usable again loll
+// make sure the button is usable again loll
 
         authorizeButton.disabled = false;
       }
