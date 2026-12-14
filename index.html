@@ -7,337 +7,7 @@
   <title>AniList Follow Checker</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=2">
 
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #111214;
-      --panel: #191a1d;
-      --panel2: #222429;
-      --line: #303238;
-      --text: #e7e8eb;
-      --muted: #a1a4ab;
-      --dim: #777b84;
-      --accent: #a9bad1;
-      --accent-hover: #c1cfe0;
-      --accent-ink: #14171c;
-      --green: #91b9a0;
-      --yellow: #d3bb83;
-      --danger: #d99a9a;
-    }
-
-    html.light-mode {
-      color-scheme: light;
-      --bg: #f3f3f0;
-      --panel: #ffffff;
-      --panel2: #e9e9e5;
-      --line: #d5d5cf;
-      --text: #252621;
-      --muted: #65675f;
-      --dim: #888a82;
-      --accent: #49627f;
-      --accent-hover: #334d6b;
-      --accent-ink: #ffffff;
-      --green: #477a58;
-      --yellow: #92733b;
-      --danger: #a34848;
-    }
-
-    * { box-sizing: border-box; }
-    html { min-width: 320px; background: var(--bg); }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: var(--bg);
-      color: var(--text);
-      font: 15px/1.45 Arial, Helvetica, sans-serif;
-    }
-    button { font: inherit; cursor: pointer; }
-    a { color: inherit; }
-    .shell { width: min(100% - 32px, 1180px); margin: 0 auto; }
-
-    header { border-bottom: 1px solid var(--line); }
-    .topbar {
-      min-height: 58px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; }
-    .brand-mark { color: var(--accent); font-size: 19px; font-weight: bold; }
-
-    /* light mode switch. still called MrAnimeVeteran mode. obviously. */
-    .themeSwitch {
-      margin: 0;
-      color: var(--muted);
-      font-size: 11px;
-    }
-    .themeSwitch label {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      cursor: pointer;
-    }
-    .themeSwitch input {
-      appearance: none;
-      width: 35px;
-      height: 19px;
-      margin: 0;
-      position: relative;
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      background: var(--panel2);
-      cursor: pointer;
-      transition: background .2s, border-color .2s;
-    }
-    .themeSwitch input::before {
-      content: "";
-      position: absolute;
-      width: 11px;
-      height: 11px;
-      left: 3px;
-      top: 3px;
-      border-radius: 50%;
-      background: var(--muted);
-      transition: transform .2s, background .2s;
-    }
-    .themeSwitch input:checked {
-      background: var(--accent);
-      border-color: var(--accent);
-    }
-    .themeSwitch input:checked::before {
-      transform: translateX(16px);
-      background: var(--accent-ink);
-    }
-
-    main { padding: 34px 0 30px; }
-    .intro { margin-bottom: 19px; }
-    h1 {
-      margin: 0;
-      font-size: clamp(25px, 5vw, 32px);
-      line-height: 1.15;
-      letter-spacing: -.8px;
-      font-weight: 650;
-    }
-
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 7px;
-    }
-    .auth-panel { padding: 16px; }
-    .auth-actions { display: flex; gap: 8px; }
-    #authorizeButton, #logoutButton, .extraButton {
-      min-height: 40px;
-      padding: 0 14px;
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      background: var(--panel2);
-      color: var(--text);
-      font-size: 13px;
-      font-weight: bold;
-    }
-    #authorizeButton {
-      flex: 1;
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--accent-ink);
-    }
-    #authorizeButton:hover {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
-    }
-    #logoutButton { color: var(--danger); }
-    #logoutButton:hover, .extraButton:hover { border-color: var(--dim); }
-    button:disabled { opacity: .5; cursor: not-allowed; }
-    #status {
-      min-height: 18px;
-      margin: 10px 0 0;
-      color: var(--muted);
-      font-size: 11px;
-      line-height: 1.5;
-    }
-
-    #results { margin-top: 22px; }
-    .resultsGrid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 11px;
-      align-items: start;
-    }
-    .listColumn {
-      min-width: 0;
-      padding: 13px;
-    }
-    .listColumn h2 {
-      min-height: 34px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 0 8px;
-      font-size: 13px;
-      line-height: 1.35;
-      font-weight: bold;
-    }
-    .summary {
-      min-height: 16px;
-      margin: 0 0 10px;
-      color: var(--muted);
-      font-size: 10px;
-    }
-    .listScroll {
-      max-height: 420px;
-      overflow-y: auto;
-      overflow-x: hidden;
-      border-top: 1px solid var(--line);
-    }
-
-    /* all four lists because i refuse to write this four times */
-    #allFollowersList,
-    #allFollowingList,
-    #userList,
-    #followingList {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-    #allFollowersList li,
-    #allFollowingList li,
-    #userList li,
-    #followingList li {
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 9px;
-      min-height: 48px;
-      padding: 7px 2px;
-      border-bottom: 1px solid var(--line);
-    }
-    #allFollowersList img,
-    #allFollowingList img,
-    #userList img,
-    #followingList img {
-      width: 30px;
-      height: 30px;
-      flex-shrink: 0;
-      border-radius: 50%;
-      object-fit: cover;
-      background: var(--panel2);
-    }
-    #allFollowersList a,
-    #allFollowingList a,
-    #userList a,
-    #followingList a {
-      min-width: 0;
-      color: var(--text);
-      font-size: 11px;
-      text-decoration: none;
-      overflow-wrap: anywhere;
-    }
-    #allFollowersList a:hover,
-    #allFollowingList a:hover,
-    #userList a:hover,
-    #followingList a:hover { color: var(--accent-hover); }
-    .empty {
-      margin: 12px 0 0;
-      color: var(--muted);
-      font-size: 11px;
-      line-height: 1.5;
-    }
-
-    .extras { display: flex; justify-content: center; gap: 8px; margin-top: 22px; flex-wrap: wrap; }
-    .extra-area { min-width: 0; text-align: center; }
-    .extraButton { min-height: 36px; font-size: 11px; }
-    .smallMessage { margin: 9px 0 0; color: var(--muted); font-size: 11px; }
-
-    /* creator credits because apparently i'm responsible for this */
-    .siteFooter {
-      margin-top: 34px;
-      padding: 14px 0 20px;
-      border-top: 1px solid var(--line);
-      color: var(--dim);
-      text-align: center;
-      font-size: 10px;
-    }
-    .footer-author {
-      padding: 0 1px;
-      border: 0;
-      background: transparent;
-      color: var(--accent);
-      font: inherit;
-      font-weight: bold;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      cursor: pointer;
-    }
-    .author-dialog {
-      width: min(360px, calc(100% - 28px));
-      max-width: 360px;
-      margin: auto;
-      padding: 0;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: var(--panel);
-      color: var(--text);
-      box-shadow: 0 12px 45px rgba(0, 0, 0, .28);
-    }
-    .author-dialog::backdrop { background: rgba(0, 0, 0, .58); }
-    .author-card { position: relative; padding: 23px; }
-    .author-close {
-      position: absolute;
-      top: 10px;
-      right: 11px;
-      width: 28px;
-      height: 28px;
-      padding: 0;
-      border: 1px solid var(--line);
-      border-radius: 5px;
-      background: var(--panel2);
-      color: var(--muted);
-      font-size: 19px;
-      line-height: 1;
-    }
-    .author-eyebrow { margin: 0 0 5px; color: var(--dim); font-size: 10px; }
-    .author-title { margin: 0; font-size: 23px; }
-    .author-description { margin: 5px 0 17px; color: var(--muted); font-size: 12px; }
-    .author-links { display: grid; gap: 8px; }
-    .author-link {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 11px;
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      background: var(--panel2);
-      font-size: 12px;
-      text-decoration: none;
-    }
-    .author-link:hover { border-color: var(--accent); }
-    .author-link span { color: var(--muted); }
-    .author-link strong { color: var(--accent); font-size: 11px; }
-    .author-note { margin: 16px 0 0; color: var(--dim); font-size: 10px; }
-    .author-close:focus-visible, .footer-author:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-
-    /* hidden stuff should STAY hidden lolll */
-    [hidden] { display: none !important; }
-    button:focus-visible, a:focus-visible, input:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 3px;
-    }
-
-    @media (max-width: 1050px) {
-      .resultsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 600px) {
-      .shell { width: calc(100% - 22px); }
-      main { padding-top: 27px; }
-      .auth-panel { padding: 13px; }
-      .resultsGrid { grid-template-columns: 1fr; }
-      .listColumn { padding: 13px; }
-      .extras { flex-direction: column; }
-    }
-  </style>
+  <link rel="stylesheet" href="./style.css">
 </head>
 <body>
   <header>
@@ -372,6 +42,20 @@
     </section>
 
     <section id="results" hidden>
+
+      <!-- one search field to rule all four lists. very efficient. -->
+      <div class="search-area">
+        <label class="search-label" for="userSearch">Search users</label>
+        <input
+          type="search"
+          id="userSearch"
+          placeholder="Type a username..."
+          autocomplete="off"
+          spellcheck="false"
+        >
+        <p class="search-hint" id="searchHint" aria-live="polite">searches all four lists at once.</p>
+      </div>
+
       <div class="resultsGrid">
 
         <!-- everyone who follows us :o -->
@@ -382,6 +66,7 @@
             <ul id="allFollowersList"></ul>
           </div>
           <p class="empty" id="allFollowersEmptyMessage" hidden></p>
+          <p class="search-empty" id="allFollowersSearchEmpty" hidden>No matching users in this list.</p>
         </div>
 
         <!-- everyone we follow :D -->
@@ -392,6 +77,7 @@
             <ul id="allFollowingList"></ul>
           </div>
           <p class="empty" id="allFollowingEmptyMessage" hidden></p>
+          <p class="search-empty" id="allFollowingSearchEmpty" hidden>No matching users in this list.</p>
         </div>
 
         <!-- people who follow us but we don't follow back (awkward) -->
@@ -402,6 +88,7 @@
             <ul id="userList"></ul>
           </div>
           <p class="empty" id="emptyMessage" hidden></p>
+          <p class="search-empty" id="notFollowingBackSearchEmpty" hidden>No matching users in this list.</p>
         </div>
 
         <!-- people we follow who don't follow us back :c -->
@@ -412,6 +99,7 @@
             <ul id="followingList"></ul>
           </div>
           <p class="empty" id="followingEmptyMessage" hidden></p>
+          <p class="search-empty" id="notFollowingYouSearchEmpty" hidden>No matching users in this list.</p>
         </div>
 
       </div>
@@ -699,6 +387,15 @@ MrAnimeVeteranMode.addEventListener("change", () => {
 
     const followingEmptyMessageElement = document.getElementById("followingEmptyMessage");
 
+// the search box. it has four jobs somehow.
+
+const userSearchInput = document.getElementById("userSearch");
+const searchHintElement = document.getElementById("searchHint");
+const allFollowersSearchEmptyElement = document.getElementById("allFollowersSearchEmpty");
+const allFollowingSearchEmptyElement = document.getElementById("allFollowingSearchEmpty");
+const notFollowingBackSearchEmptyElement = document.getElementById("notFollowingBackSearchEmpty");
+const notFollowingYouSearchEmptyElement = document.getElementById("notFollowingYouSearchEmpty");
+
 
     let accessToken = null;
 
@@ -943,6 +640,46 @@ async function getAllUsers(userId, query, listName) {
     }
 
 
+// filtering all four lists because apparently one search isn't enough.
+
+function filterUsers() {
+
+    const searchTerm = userSearchInput.value.trim().toLocaleLowerCase();
+
+    const lists = [
+        { list: allFollowersListElement, empty: allFollowersSearchEmptyElement },
+        { list: allFollowingListElement, empty: allFollowingSearchEmptyElement },
+        { list: userListElement, empty: notFollowingBackSearchEmptyElement },
+        { list: followingListElement, empty: notFollowingYouSearchEmptyElement }
+    ];
+
+    let totalMatches = 0;
+
+    for (const entry of lists) {
+        const users = Array.from(entry.list.children);
+        let matches = 0;
+
+        for (const userRow of users) {
+            const username = userRow.querySelector("a")?.textContent.toLocaleLowerCase() || "";
+            const isMatch = username.includes(searchTerm);
+
+            userRow.hidden = !isMatch;
+
+            if (isMatch) matches++;
+        }
+
+        // don't tell an empty list that nobody matched. it already knows.
+        entry.empty.hidden = !searchTerm || users.length === 0 || matches > 0;
+        totalMatches += matches;
+    }
+
+    searchHintElement.textContent = searchTerm
+        ? `${totalMatches} matching ${totalMatches === 1 ? "entry" : "entries"} across all four lists.`
+        : "searches all four lists at once.";
+}
+
+userSearchInput.addEventListener("input", filterUsers);
+
 
 // main function. the big one.
 // gets account info, followers, following, checks everything...
@@ -990,6 +727,9 @@ renderUsers(followers, allFollowersListElement);
 renderUsers(following, allFollowingListElement);
 renderUsers(notFollowingBack);
 renderUsers(notFollowingYou, followingListElement);
+
+// the hamster has delivered the users. now let the search do its thing.
+filterUsers();
 
 
 // counts
@@ -1087,6 +827,9 @@ if (following.length === 0) {
 
 
       localStorage.removeItem("anilist_access_token");
+
+      userSearchInput.value = "";
+      filterUsers();
 
       resultsSection.hidden = true;
       logoutButton.hidden = true;
