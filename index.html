@@ -60,7 +60,10 @@
 
         <!-- everyone who follows us :o -->
         <div class="panel listColumn">
-          <h2>Followers</h2>
+          <div class="listHeading">
+            <h2>Followers</h2>
+            <button class="sortButton" type="button" data-sort-target="allFollowersList" data-sort-name="Followers" aria-label="Sort Followers alphabetically" aria-pressed="false" title="Sort alphabetically">A–Z</button>
+          </div>
           <p class="summary" id="allFollowersSummary"></p>
           <div class="listScroll">
             <ul id="allFollowersList"></ul>
@@ -71,7 +74,10 @@
 
         <!-- everyone we follow :D -->
         <div class="panel listColumn">
-          <h2>Following</h2>
+          <div class="listHeading">
+            <h2>Following</h2>
+            <button class="sortButton" type="button" data-sort-target="allFollowingList" data-sort-name="Following" aria-label="Sort Following alphabetically" aria-pressed="false" title="Sort alphabetically">A–Z</button>
+          </div>
           <p class="summary" id="allFollowingSummary"></p>
           <div class="listScroll">
             <ul id="allFollowingList"></ul>
@@ -82,7 +88,10 @@
 
         <!-- people who follow us but we don't follow back (awkward) -->
         <div class="panel listColumn">
-          <h2>Followers you don't follow back</h2>
+          <div class="listHeading">
+            <h2>Followers you don't follow back</h2>
+            <button class="sortButton" type="button" data-sort-target="userList" data-sort-name="Followers you don't follow back" aria-label="Sort followers you don't follow back alphabetically" aria-pressed="false" title="Sort alphabetically">A–Z</button>
+          </div>
           <p class="summary" id="summary"></p>
           <div class="listScroll">
             <ul id="userList"></ul>
@@ -93,7 +102,10 @@
 
         <!-- people we follow who don't follow us back :c -->
         <div class="panel listColumn">
-          <h2>People you follow who don't follow you back</h2>
+          <div class="listHeading">
+            <h2>People you follow who don't follow you back</h2>
+            <button class="sortButton" type="button" data-sort-target="followingList" data-sort-name="People you follow who don't follow you back" aria-label="Sort people you follow who don't follow you back alphabetically" aria-pressed="false" title="Sort alphabetically">A–Z</button>
+          </div>
           <p class="summary" id="followingSummary"></p>
           <div class="listScroll">
             <ul id="followingList"></ul>
@@ -615,8 +627,20 @@ async function getAllUsers(userId, query, listName) {
     function renderUsers(users, targetList = userListElement) {
 
       targetList.replaceChildren();
+
+      // fresh AniList order. alphabetical chaos comes later.
+      const sortButton = document.querySelector(`.sortButton[data-sort-target="${targetList.id}"]`);
+      if (sortButton) {
+          sortButton.dataset.sorted = "false";
+          sortButton.textContent = "A–Z";
+          sortButton.setAttribute("aria-pressed", "false");
+          sortButton.setAttribute("aria-label", `Sort ${sortButton.dataset.sortName} alphabetically`);
+          sortButton.title = "Sort alphabetically";
+      }
+
       for (const user of users) {
         const item = document.createElement("li");
+        item.dataset.originalIndex = targetList.children.length;
 
         // avatar thing
 
@@ -679,6 +703,46 @@ function filterUsers() {
 }
 
 userSearchInput.addEventListener("input", filterUsers);
+
+
+// alphabetising each list separately. fancy library? no. just letters.
+document.querySelectorAll(".sortButton").forEach(button => {
+
+    button.addEventListener("click", () => {
+        const targetList = document.getElementById(button.dataset.sortTarget);
+        if (!targetList) return;
+
+        const users = Array.from(targetList.children);
+        const alreadySorted = button.dataset.sorted === "true";
+
+        users.sort((a, b) => {
+            if (alreadySorted) {
+                return Number(a.dataset.originalIndex) - Number(b.dataset.originalIndex);
+            }
+
+            const nameA = a.querySelector("a")?.textContent || "";
+            const nameB = b.querySelector("a")?.textContent || "";
+            return nameA.localeCompare(nameB, undefined, { sensitivity: "base" });
+        });
+
+        // putting everybody back in the right order. behave yourselves.
+        const sortedUsers = document.createDocumentFragment();
+        users.forEach(user => sortedUsers.append(user));
+        targetList.append(sortedUsers);
+
+        button.dataset.sorted = String(!alreadySorted);
+        button.textContent = alreadySorted ? "A–Z" : "Original";
+        button.setAttribute("aria-pressed", String(!alreadySorted));
+        button.setAttribute(
+            "aria-label",
+            alreadySorted
+                ? `Sort ${button.dataset.sortName} alphabetically`
+                : `Restore original ${button.dataset.sortName} order`
+        );
+        button.title = alreadySorted ? "Sort alphabetically" : "Restore original order";
+    });
+
+});
 
 
 // main function. the big one.

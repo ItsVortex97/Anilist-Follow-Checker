@@ -209,6 +209,44 @@
       line-height: 1.35;
       font-weight: bold;
     }
+    /* tiny A-Z buttons. alphabetising is serious business. */
+    .listHeading {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 34px;
+      margin-bottom: 8px;
+    }
+    .listHeading h2 {
+      flex: 1;
+      min-width: 0;
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.35;
+      font-weight: bold;
+      text-align: center;
+    }
+    .sortButton {
+      flex-shrink: 0;
+      min-height: 27px;
+      padding: 0 7px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: var(--panel2);
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .sortButton:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
     .summary {
       min-height: 16px;
       margin: 0 0 10px;
