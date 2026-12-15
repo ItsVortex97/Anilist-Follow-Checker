@@ -209,43 +209,54 @@
       line-height: 1.35;
       font-weight: bold;
     }
-    /* tiny A-Z buttons. alphabetising is serious business. */
+    
+    /* the little sort control. it doesn't need to shout. */
     .listHeading {
+      position: relative;
       display: flex;
       align-items: center;
-      gap: 7px;
       min-height: 34px;
       margin-bottom: 8px;
     }
     .listHeading h2 {
-      flex: 1;
+      width: 100%;
       min-width: 0;
       min-height: 34px;
       display: flex;
       align-items: center;
       justify-content: center;
       margin: 0;
+      padding: 0 48px;
       font-size: 13px;
       line-height: 1.35;
       font-weight: bold;
       text-align: center;
     }
     .sortButton {
+      position: absolute;
+      top: 50%;
+      right: 0;
+      transform: translateY(-50%);
       flex-shrink: 0;
-      min-height: 27px;
-      padding: 0 7px;
-      border: 1px solid var(--line);
-      border-radius: 5px;
-      background: var(--panel2);
-      color: var(--muted);
+      min-height: 24px;
+      padding: 0 5px;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--dim);
       font-size: 10px;
+      font-weight: normal;
       line-height: 1;
       white-space: nowrap;
+      transition: background-color .15s, border-color .15s, color .15s;
     }
-    .sortButton:hover {
-      border-color: var(--accent);
-      color: var(--text);
+    .sortButton:hover,
+    .sortButton[aria-pressed="true"] {
+      border-color: var(--line);
+      background: var(--panel2);
+      color: var(--accent);
     }
+
 
     .summary {
       min-height: 16px;
