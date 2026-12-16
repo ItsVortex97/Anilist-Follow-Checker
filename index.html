@@ -408,6 +408,44 @@ const allFollowingSearchEmptyElement = document.getElementById("allFollowingSear
 const notFollowingBackSearchEmptyElement = document.getElementById("notFollowingBackSearchEmpty");
 const notFollowingYouSearchEmptyElement = document.getElementById("notFollowingYouSearchEmpty");
 
+// the lists remember things now. look at them being responsible.
+const SORT_PREFERENCES_KEY = "anilist_sort_preferences";
+const SCROLL_POSITIONS_KEY = "anilist_scroll_positions";
+
+function readSavedSettings(key) {
+    try {
+        return JSON.parse(localStorage.getItem(key) || "{}");
+    } catch {
+        return {};
+    }
+}
+
+let savedSortPreferences = readSavedSettings(SORT_PREFERENCES_KEY);
+let savedScrollPositions = readSavedSettings(SCROLL_POSITIONS_KEY);
+const listScrollAreas = Array.from(document.querySelectorAll(".listScroll"));
+
+// saving every column separately. yes, even the dramatic ones.
+listScrollAreas.forEach(scrollArea => {
+    const targetList = scrollArea.querySelector("ul");
+    if (!targetList) return;
+
+    scrollArea.addEventListener("scroll", () => {
+        savedScrollPositions[targetList.id] = scrollArea.scrollTop;
+        localStorage.setItem(SCROLL_POSITIONS_KEY, JSON.stringify(savedScrollPositions));
+    }, { passive: true });
+});
+
+function restoreColumnScrollPositions() {
+    listScrollAreas.forEach(scrollArea => {
+        const targetList = scrollArea.querySelector("ul");
+        if (!targetList) return;
+
+        const savedPosition = Number(savedScrollPositions[targetList.id] || 0);
+        if (Number.isFinite(savedPosition)) {
+            scrollArea.scrollTop = Math.max(0, savedPosition);
+        }
+    });
+}
 
     let accessToken = null;
 
@@ -663,9 +701,6 @@ async function getAllUsers(userId, query, listName) {
       }
     }
 
-
-// filtering all four lists because apparently one search isn't enough.
-
 function filterUsers() {
 
     const searchTerm = userSearchInput.value.trim().toLocaleLowerCase();
@@ -692,7 +727,6 @@ function filterUsers() {
             if (isMatch) matches++;
         }
 
-        // don't tell an empty list that nobody matched. it already knows.
         entry.empty.hidden = !searchTerm || users.length === 0 || matches > 0;
         totalMatches += matches;
     }
@@ -706,40 +740,59 @@ userSearchInput.addEventListener("input", filterUsers);
 
 
 // alphabetising each list separately. fancy library? no. just letters.
+function sortUserList(targetList, button, shouldSort) {
+    if (!targetList || !button) return;
+
+    const users = Array.from(targetList.children);
+
+    users.sort((a, b) => {
+        if (!shouldSort) {
+            return Number(a.dataset.originalIndex) - Number(b.dataset.originalIndex);
+        }
+
+        const nameA = a.querySelector("a")?.textContent || "";
+        const nameB = b.querySelector("a")?.textContent || "";
+        return nameA.localeCompare(nameB, undefined, { sensitivity: "base" });
+    });
+
+    // putting everybody back in the right order. behave yourselves.
+    const sortedUsers = document.createDocumentFragment();
+    users.forEach(user => sortedUsers.append(user));
+    targetList.append(sortedUsers);
+
+    button.dataset.sorted = String(shouldSort);
+    button.textContent = shouldSort ? "Original" : "A–Z";
+    button.setAttribute("aria-pressed", String(shouldSort));
+    button.setAttribute(
+        "aria-label",
+        shouldSort
+            ? `Restore original ${button.dataset.sortName} order`
+            : `Sort ${button.dataset.sortName} alphabetically`
+    );
+    button.title = shouldSort ? "Restore original order" : "Sort alphabetically";
+}
+
+// bring back the alphabetical chaos from last time.
+function restoreSortPreferences() {
+    document.querySelectorAll(".sortButton").forEach(button => {
+        const targetList = document.getElementById(button.dataset.sortTarget);
+        const shouldSort = savedSortPreferences[button.dataset.sortTarget] === true;
+        sortUserList(targetList, button, shouldSort);
+    });
+}
+
 document.querySelectorAll(".sortButton").forEach(button => {
 
     button.addEventListener("click", () => {
         const targetList = document.getElementById(button.dataset.sortTarget);
         if (!targetList) return;
 
-        const users = Array.from(targetList.children);
-        const alreadySorted = button.dataset.sorted === "true";
+        const shouldSort = button.dataset.sorted !== "true";
+        sortUserList(targetList, button, shouldSort);
 
-        users.sort((a, b) => {
-            if (alreadySorted) {
-                return Number(a.dataset.originalIndex) - Number(b.dataset.originalIndex);
-            }
-
-            const nameA = a.querySelector("a")?.textContent || "";
-            const nameB = b.querySelector("a")?.textContent || "";
-            return nameA.localeCompare(nameB, undefined, { sensitivity: "base" });
-        });
-
-        // putting everybody back in the right order. behave yourselves.
-        const sortedUsers = document.createDocumentFragment();
-        users.forEach(user => sortedUsers.append(user));
-        targetList.append(sortedUsers);
-
-        button.dataset.sorted = String(!alreadySorted);
-        button.textContent = alreadySorted ? "A–Z" : "Original";
-        button.setAttribute("aria-pressed", String(!alreadySorted));
-        button.setAttribute(
-            "aria-label",
-            alreadySorted
-                ? `Sort ${button.dataset.sortName} alphabetically`
-                : `Restore original ${button.dataset.sortName} order`
-        );
-        button.title = alreadySorted ? "Sort alphabetically" : "Restore original order";
+        // yes, we are saving the alphabet. this is important apparently.
+        savedSortPreferences[targetList.id] = shouldSort;
+        localStorage.setItem(SORT_PREFERENCES_KEY, JSON.stringify(savedSortPreferences));
     });
 
 });
@@ -791,6 +844,9 @@ renderUsers(followers, allFollowersListElement);
 renderUsers(following, allFollowingListElement);
 renderUsers(notFollowingBack);
 renderUsers(notFollowingYou, followingListElement);
+
+// the lists have returned. restore their previous alphabet-related decisions.
+restoreSortPreferences();
 
 // the hamster has delivered the users. now let the search do its thing.
 filterUsers();
@@ -848,6 +904,9 @@ if (following.length === 0) {
 
 
       resultsSection.hidden = false;
+
+      // put every column back where you left it. the hamster kept the receipts.
+      restoreColumnScrollPositions();
 
       setStatus(`Finished checking ${followers.length} followers and ${following.length} following.`);
 
