@@ -46,13 +46,16 @@
       <!-- one search field to rule all four lists. very efficient. -->
       <div class="search-area">
         <label class="search-label" for="userSearch">Search users</label>
-        <input
-          type="search"
-          id="userSearch"
-          placeholder="Type a username..."
-          autocomplete="off"
-          spellcheck="false"
-        >
+        <div class="search-input-wrap">
+          <input
+            type="search"
+            id="userSearch"
+            placeholder="Type a username..."
+            autocomplete="off"
+            spellcheck="false"
+          >
+          <button id="clearSearchButton" class="clearSearchButton" type="button" aria-label="Clear search" title="Clear search" hidden>×</button>
+        </div>
         <p class="search-hint" id="searchHint" aria-live="polite">searches all four lists at once.</p>
       </div>
 
@@ -62,6 +65,7 @@
         <div class="panel listColumn">
           <div class="listHeading">
             <h2>Followers</h2>
+            <button class="collapseButton" type="button" data-collapse-target="allFollowersList" data-collapse-name="Followers" aria-label="Collapse Followers column" aria-expanded="true" title="Collapse column">−</button>
             <button class="sortButton" type="button" data-sort-target="allFollowersList" data-sort-name="Followers" aria-label="Sort Followers alphabetically" aria-pressed="false" title="Sort alphabetically">A–Z</button>
           </div>
           <p class="summary" id="allFollowersSummary"></p>
@@ -76,6 +80,7 @@
         <div class="panel listColumn">
           <div class="listHeading">
             <h2>Following</h2>
+            <button class="collapseButton" type="button" data-collapse-target="allFollowingList" data-collapse-name="Following" aria-label="Collapse Following column" aria-expanded="true" title="Collapse column">−</button>
             <button class="sortButton" type="button" data-sort-target="allFollowingList" data-sort-name="Following" aria-label="Sort Following alphabetically" aria-pressed="false" title="Sort alphabetically">A–Z</button>
           </div>
           <p class="summary" id="allFollowingSummary"></p>
@@ -90,6 +95,7 @@
         <div class="panel listColumn">
           <div class="listHeading">
             <h2>Followers you don't follow back</h2>
+            <button class="collapseButton" type="button" data-collapse-target="userList" data-collapse-name="Followers you don't follow back" aria-label="Collapse Followers you don't follow back column" aria-expanded="true" title="Collapse column">−</button>
             <button class="sortButton" type="button" data-sort-target="userList" data-sort-name="Followers you don't follow back" aria-label="Sort followers you don't follow back alphabetically" aria-pressed="false" title="Sort alphabetically">A–Z</button>
           </div>
           <p class="summary" id="summary"></p>
@@ -104,6 +110,7 @@
         <div class="panel listColumn">
           <div class="listHeading">
             <h2>People you follow who don't follow you back</h2>
+            <button class="collapseButton" type="button" data-collapse-target="followingList" data-collapse-name="People you follow who don't follow you back" aria-label="Collapse People you follow who don't follow you back column" aria-expanded="true" title="Collapse column">−</button>
             <button class="sortButton" type="button" data-sort-target="followingList" data-sort-name="People you follow who don't follow you back" aria-label="Sort people you follow who don't follow you back alphabetically" aria-pressed="false" title="Sort alphabetically">A–Z</button>
           </div>
           <p class="summary" id="followingSummary"></p>
@@ -402,6 +409,7 @@ MrAnimeVeteranMode.addEventListener("change", () => {
 // the search box. it has four jobs somehow.
 
 const userSearchInput = document.getElementById("userSearch");
+const clearSearchButton = document.getElementById("clearSearchButton");
 const searchHintElement = document.getElementById("searchHint");
 const allFollowersSearchEmptyElement = document.getElementById("allFollowersSearchEmpty");
 const allFollowingSearchEmptyElement = document.getElementById("allFollowingSearchEmpty");
@@ -411,6 +419,7 @@ const notFollowingYouSearchEmptyElement = document.getElementById("notFollowingY
 // the lists remember things now. look at them being responsible.
 const SORT_PREFERENCES_KEY = "anilist_sort_preferences";
 const SCROLL_POSITIONS_KEY = "anilist_scroll_positions";
+const COLLAPSED_COLUMNS_KEY = "anilist_collapsed_columns";
 
 function readSavedSettings(key) {
     try {
@@ -422,6 +431,7 @@ function readSavedSettings(key) {
 
 let savedSortPreferences = readSavedSettings(SORT_PREFERENCES_KEY);
 let savedScrollPositions = readSavedSettings(SCROLL_POSITIONS_KEY);
+let savedCollapsedColumns = readSavedSettings(COLLAPSED_COLUMNS_KEY);
 const listScrollAreas = Array.from(document.querySelectorAll(".listScroll"));
 
 // saving every column separately. yes, even the dramatic ones.
@@ -666,7 +676,7 @@ async function getAllUsers(userId, query, listName) {
 
       targetList.replaceChildren();
 
-      // fresh AniList order. alphabetical chaos comes later.
+      // fresh AniList order. alphabetical chaos comes later
       const sortButton = document.querySelector(`.sortButton[data-sort-target="${targetList.id}"]`);
       if (sortButton) {
           sortButton.dataset.sorted = "false";
@@ -701,9 +711,13 @@ async function getAllUsers(userId, query, listName) {
       }
     }
 
+
+// filtering all four lists because apparently one search isn't enough
+
 function filterUsers() {
 
     const searchTerm = userSearchInput.value.trim().toLocaleLowerCase();
+    clearSearchButton.hidden = userSearchInput.value.length === 0;
 
     const lists = [
         { list: allFollowersListElement, empty: allFollowersSearchEmptyElement },
@@ -727,6 +741,7 @@ function filterUsers() {
             if (isMatch) matches++;
         }
 
+        // don't tell an empty list that nobody matched. it already knows
         entry.empty.hidden = !searchTerm || users.length === 0 || matches > 0;
         totalMatches += matches;
     }
@@ -738,8 +753,15 @@ function filterUsers() {
 
 userSearchInput.addEventListener("input", filterUsers);
 
+// the tiny x button to clear the search box
+clearSearchButton.addEventListener("click", () => {
+    userSearchInput.value = "";
+    filterUsers();
+    userSearchInput.focus();
+});
 
-// alphabetising each list separately. fancy library? no. just letters.
+
+// alphabetising each list separately. fancy library? no. just letters
 function sortUserList(targetList, button, shouldSort) {
     if (!targetList || !button) return;
 
@@ -772,7 +794,6 @@ function sortUserList(targetList, button, shouldSort) {
     button.title = shouldSort ? "Restore original order" : "Sort alphabetically";
 }
 
-// bring back the alphabetical chaos from last time.
 function restoreSortPreferences() {
     document.querySelectorAll(".sortButton").forEach(button => {
         const targetList = document.getElementById(button.dataset.sortTarget);
@@ -796,6 +817,46 @@ document.querySelectorAll(".sortButton").forEach(button => {
     });
 
 });
+
+// collapsing columns because four lists can get a little crowded.
+function setColumnCollapsed(button, shouldCollapse) {
+    const column = button.closest(".listColumn");
+    if (!column) return;
+
+    column.classList.toggle("is-collapsed", shouldCollapse);
+    button.textContent = shouldCollapse ? "+" : "−";
+    button.setAttribute("aria-expanded", String(!shouldCollapse));
+    button.setAttribute(
+        "aria-label",
+        `${shouldCollapse ? "Expand" : "Collapse"} ${button.dataset.collapseName} column`
+    );
+    button.title = shouldCollapse ? "Expand column" : "Collapse column";
+}
+
+// put the columns back how they were. apparently they have preferences now.
+function restoreCollapsedColumns() {
+    document.querySelectorAll(".collapseButton").forEach(button => {
+        const shouldCollapse = savedCollapsedColumns[button.dataset.collapseTarget] === true;
+        setColumnCollapsed(button, shouldCollapse);
+    });
+}
+
+document.querySelectorAll(".collapseButton").forEach(button => {
+
+    button.addEventListener("click", () => {
+        const target = button.dataset.collapseTarget;
+        const shouldCollapse = button.getAttribute("aria-expanded") === "true";
+
+        setColumnCollapsed(button, shouldCollapse);
+
+        // each column gets to decide whether it wants to be visible today.
+        savedCollapsedColumns[target] = shouldCollapse;
+        localStorage.setItem(COLLAPSED_COLUMNS_KEY, JSON.stringify(savedCollapsedColumns));
+    });
+
+});
+
+restoreCollapsedColumns();
 
 
 // main function. the big one.
