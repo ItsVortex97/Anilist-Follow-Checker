@@ -3,10 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#111214">
+  <meta name="theme-color" content="#121218">
   <title>AniList Follow Checker</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=2">
-
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
@@ -16,7 +15,7 @@
         <span class="brand-mark">🔎</span>
       </div>
 
-      <!-- MrAnimeVeteran mode... (light mode) -->
+      <!-- MrAnimeVeteran mode... (light mode). the people have spoken. -->
       <div class="themeSwitch">
         <label for="MrAnimeVeteranMode">
           <input type="checkbox" id="MrAnimeVeteranMode">
@@ -36,9 +35,7 @@
         <button id="authorizeButton">Authorize with AniList</button>
         <button id="logoutButton" hidden>Log out</button>
       </div>
-      <p id="status" role="status" aria-live="polite">
-        Authorize your AniList account to check your followers.
-      </p>
+      <p id="status" role="status" aria-live="polite">Connect your AniList account.</p>
     </section>
 
     <section id="results" hidden>
@@ -50,13 +47,13 @@
           <input
             type="search"
             id="userSearch"
-            placeholder="Type a username..."
+            placeholder="Search by username..."
             autocomplete="off"
             spellcheck="false"
           >
           <button id="clearSearchButton" class="clearSearchButton" type="button" aria-label="Clear search" title="Clear search" hidden>×</button>
         </div>
-        <p class="search-hint" id="searchHint" aria-live="polite">searches all four lists at once.</p>
+        <p class="search-hint" id="searchHint" aria-live="polite"></p>
       </div>
 
       <div class="resultsGrid">
@@ -125,27 +122,29 @@
     </section>
 
     <!-- very important button. trust me -->
-    <div class="extras">
-      <div class="extra-area">
-        <button id="sillyButton" class="extraButton">
-          emotional support button
-        </button>
-        <p id="sillyMessage" class="smallMessage" hidden></p>
-      </div>
+    <section class="extras-section" aria-label="Unimportant extras">
+      <div class="extras">
+        <div class="extra-area">
+          <button id="sillyButton" class="extraButton">
+            emotional support button
+          </button>
+          <p id="sillyMessage" class="smallMessage" hidden></p>
+        </div>
 
-      <!-- this button is useless -->
-      <div class="extra-area">
-        <button id="uselessButton" class="extraButton">
-          DO NOT CLICK
-        </button>
-        <p id="uselessMessage" class="smallMessage" hidden></p>
+        <!-- this button is useless -->
+        <div class="extra-area">
+          <button id="uselessButton" class="extraButton">
+            DO NOT CLICK
+          </button>
+          <p id="uselessMessage" class="smallMessage" hidden></p>
+        </div>
       </div>
-    </div>
+    </section>
   </main>
 
   <footer class="siteFooter shell">
-    Unnecessarily made by <button id="authorButton" class="footer-author" type="button">Wraith</button>.
-    you're welcome.
+    <span>Unnecessarily made by</span> <button id="authorButton" class="footer-author" type="button">Wraith</button>.
+    <span>you're welcome.</span>
   </footer>
 
   <dialog id="authorDialog" class="author-dialog" aria-labelledby="authorTitle">
@@ -167,6 +166,8 @@
   </dialog>
 
   <script>
+
+// less talking. more usernames. same hamster-powered machinery.
 
 
 // emotional support because we all need it sometimes
@@ -676,7 +677,7 @@ async function getAllUsers(userId, query, listName) {
 
       targetList.replaceChildren();
 
-      // fresh AniList order. alphabetical chaos comes later
+      // fresh AniList order. alphabetical chaos comes later.
       const sortButton = document.querySelector(`.sortButton[data-sort-target="${targetList.id}"]`);
       if (sortButton) {
           sortButton.dataset.sorted = "false";
@@ -712,7 +713,7 @@ async function getAllUsers(userId, query, listName) {
     }
 
 
-// filtering all four lists because apparently one search isn't enough
+// filtering all four lists because apparently one search isn't enough.
 
 function filterUsers() {
 
@@ -741,19 +742,19 @@ function filterUsers() {
             if (isMatch) matches++;
         }
 
-        // don't tell an empty list that nobody matched. it already knows
+        // don't tell an empty list that nobody matched. it already knows.
         entry.empty.hidden = !searchTerm || users.length === 0 || matches > 0;
         totalMatches += matches;
     }
 
     searchHintElement.textContent = searchTerm
-        ? `${totalMatches} matching ${totalMatches === 1 ? "entry" : "entries"} across all four lists.`
-        : "searches all four lists at once.";
+        ? `${totalMatches} ${totalMatches === 1 ? "match" : "matches"}`
+        : "";
 }
 
 userSearchInput.addEventListener("input", filterUsers);
 
-// the tiny x button to clear the search box
+// the tiny x. finally, a way to undo your own typing.
 clearSearchButton.addEventListener("click", () => {
     userSearchInput.value = "";
     filterUsers();
@@ -761,7 +762,7 @@ clearSearchButton.addEventListener("click", () => {
 });
 
 
-// alphabetising each list separately. fancy library? no. just letters
+// alphabetising each list separately. fancy library? no. just letters.
 function sortUserList(targetList, button, shouldSort) {
     if (!targetList || !button) return;
 
@@ -794,6 +795,7 @@ function sortUserList(targetList, button, shouldSort) {
     button.title = shouldSort ? "Restore original order" : "Sort alphabetically";
 }
 
+// bring back the alphabetical chaos from last time.
 function restoreSortPreferences() {
     document.querySelectorAll(".sortButton").forEach(button => {
         const targetList = document.getElementById(button.dataset.sortTarget);
@@ -906,7 +908,7 @@ renderUsers(following, allFollowingListElement);
 renderUsers(notFollowingBack);
 renderUsers(notFollowingYou, followingListElement);
 
-// the lists have returned. restore their previous alphabet-related decisions.
+// the lists are back. restore their alphabet-related decisions.
 restoreSortPreferences();
 
 // the hamster has delivered the users. now let the search do its thing.
