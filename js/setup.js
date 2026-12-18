@@ -40,6 +40,41 @@ MrAnimeVeteranMode.addEventListener("change", () => {
     const logoutButton = document.getElementById("logoutButton");
 
     const statusElement = document.getElementById("status");
+
+    // the hamster is doing its best. please be patient.
+
+function setStatus(message) {
+    statusElement.textContent = message;
+}
+
+const loadingMessages = [
+
+    "please hold. the hamster powering this website is tired.",
+    "the hamster is running on one raisin and determination.",
+    "asking the hamster to find more people...",
+    "the hamster has requested a snack break.",
+    "loading... the hamster is doing its tiny best.",
+    "please do not disturb. hamster at work.",
+    "the hamster is currently buffering.",
+    "the hamster has no idea what's going on either.",
+    "someone get this hamster a tiny coffee.",
+    "the hamster is working overtime again.",
+    "we lost the hamster for a second. it's fine.",
+    "the hamster is spinning the wheel as fast as it can.",
+    "loading more people. hamster noises intensify.",
+    "the hamster would like to file a complaint.",
+    "almost there. probably. ask the hamster."
+
+];
+
+function setLoadingStatus(message) {
+    const hamsterMessage = loadingMessages[
+        Math.floor(Math.random() * loadingMessages.length)
+    ];
+
+    setStatus(`${message} ${hamsterMessage}`);
+}
+
     const resultsSection = document.getElementById("results");
 
     const summaryElement = document.getElementById("summary");
