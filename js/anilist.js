@@ -118,8 +118,10 @@ const FOLLOWING_QUERY = `
       return result.data;
     }
 
-
-
+    
+function delay(milliseconds) {
+    return new Promise(resolve => setTimeout(resolve, milliseconds));
+}
 
 
 // getting all users
