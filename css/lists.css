@@ -1,0 +1,119 @@
+/* the actual reason this website exists */
+
+/* four columns again */
+.resultsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+.listColumn { min-width: 0; padding: 12px; }
+.listHeading {
+  display: grid;
+  grid-template-columns: 25px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 5px;
+  min-height: 34px;
+  margin-bottom: 7px;
+}
+.listHeading h2 {
+  min-width: 0;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: bold;
+  text-align: left;
+}
+.sortButton, .collapseButton {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--dim);
+  font-size: 10px;
+  font-weight: normal;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color .15s, border-color .15s, color .15s;
+}
+.collapseButton { grid-column: 1; grid-row: 1; font-size: 15px; }
+.listHeading h2 { grid-column: 2; grid-row: 1; }
+.sortButton { grid-column: 3; grid-row: 1; }
+.sortButton:hover, .sortButton[aria-pressed="true"],
+.collapseButton:hover, .collapseButton[aria-expanded="false"] {
+  border-color: var(--line);
+  background: var(--panel2);
+  color: var(--accent);
+}
+
+/* collapsed lists are taking a quick break */
+.listColumn.is-collapsed > .summary,
+.listColumn.is-collapsed > .listScroll,
+.listColumn.is-collapsed > .empty,
+.listColumn.is-collapsed > .search-empty { display: none; }
+.summary {
+  min-height: 15px;
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.listScroll {
+  max-height: 410px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border-top: 1px solid var(--line);
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+/* tiny scrollbars */
+.listScroll::-webkit-scrollbar { width: 8px; }
+.listScroll::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+.listScroll::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border: 2px solid var(--scrollbar-track);
+  border-radius: 8px;
+}
+.listScroll::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
+
+#allFollowersList, #allFollowingList, #userList, #followingList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#allFollowersList li, #allFollowingList li, #userList li, #followingList li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 2px;
+  border-bottom: 1px solid var(--line);
+}
+@media (hover: hover) and (pointer: fine) {
+  .listColumn li { transition: background-color .15s ease; }
+  .listColumn li:hover { background: var(--row-hover); }
+}
+#allFollowersList img, #allFollowingList img, #userList img, #followingList img {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--panel2);
+}
+#allFollowersList a, #allFollowingList a, #userList a, #followingList a {
+  min-width: 0;
+  color: var(--text);
+  font-size: 11px;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+#allFollowersList a:hover, #allFollowingList a:hover,
+#userList a:hover, #followingList a:hover { color: var(--accent-hover); }
+.empty, .search-empty {
+  margin: 11px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}

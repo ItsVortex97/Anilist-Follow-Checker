@@ -1,0 +1,195 @@
+<!doctype html>
+
+<html lang="en">
+<head>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#121218">
+  <title>AniList Follow Checker</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=2">
+
+  <!-- six small files -->
+
+  <link rel="stylesheet" href="./css/theme.css">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/layout.css">
+  <link rel="stylesheet" href="./css/controls.css">
+  <link rel="stylesheet" href="./css/lists.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+</head>
+<body>
+
+  <header>
+    <div class="shell topbar">
+      <div class="brand" aria-label="AniList Follow Checker">
+        <span class="brand-mark">🔎</span>
+      </div>
+
+      <!-- MrAnimeVeteran mode... (light mode)-->
+      <div class="themeSwitch">
+        <label for="MrAnimeVeteranMode">
+          <input type="checkbox" id="MrAnimeVeteranMode">
+          MrAnimeVeteran mode
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="intro">
+      <h1>AniList Follow Checker</h1>
+    </section>
+
+    <section class="panel auth-panel">
+      <div class="auth-actions">
+        <button id="authorizeButton">Authorize with AniList</button>
+        <button id="logoutButton" hidden>Log out</button>
+      </div>
+      <p id="status" role="status" aria-live="polite">Connect your AniList account.</p>
+    </section>
+
+    <section id="results" hidden>
+
+      <!-- one search field to rule all four lists. very efficient. -->
+      <div class="search-area">
+        <label class="search-label" for="userSearch">Search users</label>
+        <div class="search-input-wrap">
+          <input
+            type="search"
+            id="userSearch"
+            placeholder="Search by username..."
+            autocomplete="off"
+            spellcheck="false"
+          >
+          <button id="clearSearchButton" class="clearSearchButton" type="button" aria-label="Clear search" title="Clear search" hidden>×</button>
+        </div>
+        <p class="search-hint" id="searchHint" aria-live="polite"></p>
+      </div>
+
+      <div class="resultsGrid">
+
+        <!-- everyone who follows us :o -->
+        <div class="panel listColumn">
+          <div class="listHeading">
+            <h2>Followers</h2>
+            <button class="collapseButton" type="button" data-collapse-target="allFollowersList" data-collapse-name="Followers" aria-label="Collapse Followers column" aria-expanded="true" title="Collapse column">−</button>
+            <button class="sortButton" type="button" data-sort-target="allFollowersList" data-sort-name="Followers" aria-label="Sort Followers alphabetically" aria-pressed="false" title="Sort alphabetically">A–Z</button>
+          </div>
+          <p class="summary" id="allFollowersSummary"></p>
+          <div class="listScroll">
+            <ul id="allFollowersList"></ul>
+          </div>
+          <p class="empty" id="allFollowersEmptyMessage" hidden></p>
+          <p class="search-empty" id="allFollowersSearchEmpty" hidden>No matching users in this list.</p>
+        </div>
+
+        <!-- everyone we follow :D -->
+
+        <div class="panel listColumn">
+          <div class="listHeading">
+            <h2>Following</h2>
+            <button class="collapseButton" type="button" data-collapse-target="allFollowingList" data-collapse-name="Following" aria-label="Collapse Following column" aria-expanded="true" title="Collapse column">−</button>
+            <button class="sortButton" type="button" data-sort-target="allFollowingList" data-sort-name="Following" aria-label="Sort Following alphabetically" aria-pressed="false" title="Sort alphabetically">A–Z</button>
+          </div>
+          <p class="summary" id="allFollowingSummary"></p>
+          <div class="listScroll">
+            <ul id="allFollowingList"></ul>
+          </div>
+          <p class="empty" id="allFollowingEmptyMessage" hidden></p>
+          <p class="search-empty" id="allFollowingSearchEmpty" hidden>No matching users in this list.</p>
+        </div>
+
+        <!-- people who follow us but we don't follow back (awkward) -->
+
+        <div class="panel listColumn">
+          <div class="listHeading">
+            <h2>Followers you don't follow back</h2>
+            <button class="collapseButton" type="button" data-collapse-target="userList" data-collapse-name="Followers you don't follow back" aria-label="Collapse Followers you don't follow back column" aria-expanded="true" title="Collapse column">−</button>
+            <button class="sortButton" type="button" data-sort-target="userList" data-sort-name="Followers you don't follow back" aria-label="Sort followers you don't follow back alphabetically" aria-pressed="false" title="Sort alphabetically">A–Z</button>
+          </div>
+          <p class="summary" id="summary"></p>
+          <div class="listScroll">
+            <ul id="userList"></ul>
+          </div>
+          <p class="empty" id="emptyMessage" hidden></p>
+          <p class="search-empty" id="notFollowingBackSearchEmpty" hidden>No matching users in this list.</p>
+        </div>
+
+        <!-- people we follow who don't follow us back :c -->
+
+        <div class="panel listColumn">
+          <div class="listHeading">
+            <h2>People you follow who don't follow you back</h2>
+            <button class="collapseButton" type="button" data-collapse-target="followingList" data-collapse-name="People you follow who don't follow you back" aria-label="Collapse People you follow who don't follow you back column" aria-expanded="true" title="Collapse column">−</button>
+            <button class="sortButton" type="button" data-sort-target="followingList" data-sort-name="People you follow who don't follow you back" aria-label="Sort people you follow who don't follow you back alphabetically" aria-pressed="false" title="Sort alphabetically">A–Z</button>
+          </div>
+          <p class="summary" id="followingSummary"></p>
+          <div class="listScroll">
+            <ul id="followingList"></ul>
+          </div>
+          <p class="empty" id="followingEmptyMessage" hidden></p>
+          <p class="search-empty" id="notFollowingYouSearchEmpty" hidden>No matching users in this list.</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- very important button. trust me -->
+
+    <section class="extras-section" aria-label="Unimportant extras">
+      <div class="extras">
+        <div class="extra-area">
+          <button id="sillyButton" class="extraButton">
+            emotional support button
+          </button>
+          <p id="sillyMessage" class="smallMessage" hidden></p>
+        </div>
+
+        <!-- this button is useless -->
+         
+        <div class="extra-area">
+          <button id="uselessButton" class="extraButton">
+            DO NOT CLICK
+          </button>
+          <p id="uselessMessage" class="smallMessage" hidden></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="siteFooter shell">
+    <span>Unnecessarily made by</span> <button id="authorButton" class="footer-author" type="button">Wraith</button>.
+    <span>you're welcome.</span>
+  </footer>
+
+  <dialog id="authorDialog" class="author-dialog" aria-labelledby="authorTitle">
+    <div class="author-card">
+      <button id="authorClose" class="author-close" type="button" aria-label="Close profile">×</button>
+      <p class="author-eyebrow">oh, it's me.</p>
+      <h2 id="authorTitle" class="author-title">Wraith</h2>
+      <p class="author-description">professional unnecessary project enjoyer</p>
+      <div class="author-links">
+        <a class="author-link" href="https://github.com/ItsVortex97" target="_blank" rel="noopener noreferrer">
+          <span>GitHub</span><strong>ItsVortex97 ↗</strong>
+        </a>
+        <a class="author-link" href="https://anilist.co/user/Aceez/" target="_blank" rel="noopener noreferrer">
+          <span>AniList</span><strong>Aceez ↗</strong>
+        </a>
+      </div>
+      <p class="author-note">made with too much free time.</p>
+    </div>
+  </dialog>
+
+  
+  <!-- scripts are separate now. the hamster has departments. -->
+  <script src="./js/setup.js"></script>
+  <script src="./js/extras.js"></script>
+  <script src="./js/anilist.js"></script>
+  <script src="./js/lists.js"></script>
+  <script src="./js/account.js"></script>
+  <script src="./js/main.js"></script>
+
+
+</body>
+</html>

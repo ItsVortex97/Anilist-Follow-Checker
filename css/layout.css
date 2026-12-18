@@ -1,0 +1,47 @@
+/* where everything sits, please remain seated */
+
+header { border-bottom: 1px solid var(--line); }
+.topbar {
+  min-height: 55px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.brand { display: flex; align-items: center; text-decoration: none; }
+.brand-mark { font-size: 19px; }
+
+main { padding: 29px 0 25px; }
+.intro { margin-bottom: 17px; }
+h1 {
+  margin: 0;
+  font-size: clamp(25px, 4vw, 31px);
+  line-height: 1.15;
+  letter-spacing: -.7px;
+  font-weight: 650;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+.auth-panel {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 11px;
+}
+
+.extras-section { margin-top: 23px; padding-top: 13px; border-top: 1px solid var(--line); }
+.extras { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.extra-area { min-width: 0; text-align: center; }
+
+.siteFooter {
+  margin-top: 25px;
+  padding: 13px 0 19px;
+  border-top: 1px solid var(--line);
+  color: var(--dim);
+  text-align: center;
+  font-size: 10px;
+}

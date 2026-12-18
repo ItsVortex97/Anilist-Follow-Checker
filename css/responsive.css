@@ -1,0 +1,21 @@
+/* smaller screens */
+
+@media (max-width: 1050px) {
+  .resultsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 650px) {
+  .shell { width: calc(100% - 22px); }
+  main { padding-top: 24px; }
+  .auth-panel { align-items: flex-start; flex-direction: column; }
+  .auth-actions { width: 100%; }
+  #authorizeButton { flex: 1; }
+  .search-area { max-width: none; }
+  .resultsGrid { grid-template-columns: 1fr; }
+  .listScroll { max-height: 390px; }
+  .extras { flex-direction: column; }
+  .extra-area { text-align: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
